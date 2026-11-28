@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Eye, History, Package, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/ui/Toast';
@@ -14,7 +14,10 @@ import { formatINR } from '../../utils/formatters';
 import ProductDetailModal from './ProductDetailModal';
 import ProductFormModal from './ProductFormModal';
 
-export default function ProductsView() {
+export default function ProductsView({
+  focusedProductRequest = null,
+  onFocusedProductHandled = null,
+}) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const { canViewKhareedRate, requestOwnerAccess } = useSettings();
@@ -27,6 +30,18 @@ export default function ProductsView() {
   const [formState, setFormState] = useState({ isOpen: false, product: null });
   const [detailProduct, setDetailProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const handledRequestIdRef = useRef(null);
+
+  useEffect(() => {
+    if (!focusedProductRequest?.product) return;
+    if (handledRequestIdRef.current === focusedProductRequest.requestId) return;
+    handledRequestIdRef.current = focusedProductRequest.requestId;
+    const match =
+      products.find((p) => p.id === focusedProductRequest.product.id) ||
+      focusedProductRequest.product;
+    setDetailProduct(match);
+    onFocusedProductHandled?.();
+  }, [focusedProductRequest, products, onFocusedProductHandled]);
 
   const filteredProducts = useMemo(() => {
     const searched = query.trim() ? search(query) : products;

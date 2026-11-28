@@ -22,6 +22,9 @@ export default function App() {
   const { isSettingsReady, lockToStaff } = useSettings();
 
   const [activeTab, setActiveTab] = useState('new-bill');
+  const [editingBill, setEditingBill] = useState(null);
+  const [focusedProductRequest, setFocusedProductRequest] = useState(null);
+  const [focusedSellerRequest, setFocusedSellerRequest] = useState(null);
   const [showSplash, setShowSplash] = useState(true);
   // Session unlock & role stay strictly in React memory
   const [isSessionUnlocked, setIsSessionUnlocked] = useState(false);
@@ -38,26 +41,109 @@ export default function App() {
     setIsSessionUnlocked(true);
   }, [lockToStaff]);
 
+  const handleTabChange = useCallback((nextTab) => {
+    if (nextTab !== 'new-bill') {
+      setEditingBill(null);
+    }
+    setActiveTab(nextTab);
+  }, []);
+
+  const handleEditBill = useCallback((bill) => {
+    if (!bill) return;
+    setEditingBill(bill);
+    setActiveTab('new-bill');
+  }, []);
+
+  const handleBillSaved = useCallback(() => {
+    setEditingBill(null);
+    setActiveTab('bills');
+  }, []);
+
+  const handleCancelEdit = useCallback(() => {
+    setEditingBill(null);
+    setActiveTab('bills');
+  }, []);
+
+  const handleSelectProductFromSearch = useCallback((product) => {
+    if (!product) return;
+    setEditingBill(null);
+    setFocusedProductRequest({
+      product,
+      requestId: `${product.id}-${Date.now()}-${Math.random()}`,
+    });
+    setActiveTab('products');
+  }, []);
+
+  const handleSelectSellerFromSearch = useCallback((seller) => {
+    if (!seller) return;
+    setEditingBill(null);
+    setFocusedSellerRequest({
+      seller,
+      requestId: `${seller.id}-${Date.now()}-${Math.random()}`,
+    });
+    setActiveTab('sellers');
+  }, []);
+
+  const handleClearFocusedProduct = useCallback(() => {
+    setFocusedProductRequest(null);
+  }, []);
+
+  const handleClearFocusedSeller = useCallback(() => {
+    setFocusedSellerRequest(null);
+  }, []);
+
   const renderActiveView = () => {
     switch (activeTab) {
       case 'new-bill':
-        return <NewBillView />;
+        return (
+          <NewBillView
+            key={editingBill ? `edit-${editingBill.id}` : 'new-bill'}
+            initialEditBill={editingBill}
+            onSaved={handleBillSaved}
+            onCancelEdit={handleCancelEdit}
+          />
+        );
       case 'bills':
-        return <BillsListView onNavigateNewBill={() => setActiveTab('new-bill')} />;
+        return (
+          <BillsListView
+            onNavigateNewBill={() => {
+              setEditingBill(null);
+              setActiveTab('new-bill');
+            }}
+            onEditBill={handleEditBill}
+          />
+        );
       case 'products':
-        return <ProductsView />;
+        return (
+          <ProductsView
+            focusedProductRequest={focusedProductRequest}
+            onFocusedProductHandled={handleClearFocusedProduct}
+          />
+        );
       case 'companies':
         return <CompaniesView />;
       case 'categories':
         return <CategoriesView />;
       case 'sellers':
-        return <SellersView />;
+        return (
+          <SellersView
+            focusedSellerRequest={focusedSellerRequest}
+            onFocusedSellerHandled={handleClearFocusedSeller}
+          />
+        );
       case 'reports':
         return <ReportsView />;
       case 'settings':
         return <SettingsView />;
       default:
-        return <NewBillView />;
+        return (
+          <NewBillView
+            key={editingBill ? `edit-${editingBill.id}` : 'new-bill'}
+            initialEditBill={editingBill}
+            onSaved={handleBillSaved}
+            onCancelEdit={handleCancelEdit}
+          />
+        );
     }
   };
 
@@ -110,8 +196,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800">
-      <Header shopName={shopName} shopLocation={shopLocation} />
-      <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+      <Header
+        shopName={shopName}
+        shopLocation={shopLocation}
+        onSelectProduct={handleSelectProductFromSearch}
+        onSelectSeller={handleSelectSellerFromSearch}
+      />
+      <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
 
       <main className="mx-auto w-full max-w-[1440px] px-4 py-5 pb-24 sm:px-6 md:pb-8 lg:px-8">
         {renderActiveView()}

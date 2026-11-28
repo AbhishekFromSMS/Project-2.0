@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/ui/Toast';
@@ -81,7 +81,28 @@ export default function NewBillView({
   const [isQuickSellerOpen, setIsQuickSellerOpen] = useState(false);
   const [duplicateConfirm, setDuplicateConfirm] = useState(null);
 
+  const hydratedEditKeyRef = useRef(null);
+  const loadedBlobUrlRef = useRef('');
+  const latestHydrationDepsRef = useRef({
+    defaultSellerId,
+    defaultUnit,
+    getBillItems,
+    loadBillAttachment,
+    products,
+  });
+  latestHydrationDepsRef.current = {
+    defaultSellerId,
+    defaultUnit,
+    getBillItems,
+    loadBillAttachment,
+    products,
+  };
+
   const resetDraft = useCallback(() => {
+    if (loadedBlobUrlRef.current) {
+      URL.revokeObjectURL(loadedBlobUrlRef.current);
+      loadedBlobUrlRef.current = '';
+    }
     setHeader({
       billType: 'GST',
       sellerId: defaultSellerId,
@@ -100,6 +121,15 @@ export default function NewBillView({
     setInvalidRowIds(new Set());
   }, [defaultSellerId, defaultUnit]);
 
+  useEffect(() => {
+    return () => {
+      if (loadedBlobUrlRef.current) {
+        URL.revokeObjectURL(loadedBlobUrlRef.current);
+        loadedBlobUrlRef.current = '';
+      }
+    };
+  }, []);
+
   // Populate default Cash seller once sellers hydrate
   useEffect(() => {
     if (!initialEditBill && !header.sellerId && defaultSellerId) {
@@ -109,62 +139,106 @@ export default function NewBillView({
 
   // Hydrate draft when initialEditBill is passed (Sprint 5 Edit Bill)
   useEffect(() => {
-    if (!initialEditBill) return undefined;
+    if (!initialEditBill) {
+      if (hydratedEditKeyRef.current !== null) {
+        hydratedEditKeyRef.current = null;
+        resetDraft();
+      }
+      return undefined;
+    }
+
+    const editKey = `${initialEditBill.id}:${initialEditBill.updated_at || ''}`;
+    if (hydratedEditKeyRef.current === editKey) {
+      return undefined;
+    }
+    hydratedEditKeyRef.current = editKey;
+
+    const {
+      defaultSellerId: fallbackSellerId,
+      defaultUnit: fallbackUnit,
+      getBillItems: readBillItems,
+      loadBillAttachment: fetchBillAttachment,
+      products: catalogProducts,
+    } = latestHydrationDepsRef.current;
 
     let active = true;
-    let loadedUrl = '';
 
     setHeader({
       billType: initialEditBill.bill_type === 'NON_GST' ? 'NON_GST' : 'GST',
-      sellerId: initialEditBill.seller_id || defaultSellerId,
+      sellerId: initialEditBill.seller_id || fallbackSellerId,
       billNumber: initialEditBill.bill_number || '',
       billDate: initialEditBill.bill_date || todayIsoDate(),
     });
     setDiscount(
-      initialEditBill.discount ? String(initialEditBill.discount) : ''
+      initialEditBill.discount !== null &&
+        initialEditBill.discount !== undefined &&
+        Number(initialEditBill.discount) !== 0
+        ? String(initialEditBill.discount)
+        : ''
     );
+    setHeaderErrors({});
+    setInvalidRowIds(new Set());
 
-    const savedLines = getBillItems(initialEditBill.id);
+    const contextLines = readBillItems(initialEditBill.id);
+    const savedLines =
+      contextLines.length > 0
+        ? contextLines
+        : Array.isArray(initialEditBill.bill_items)
+        ? initialEditBill.bill_items.filter((item) => item.is_deleted !== true)
+        : [];
+
     if (savedLines.length > 0) {
       setItems(
         savedLines.map((line) => {
-          const product = products.find((p) => p.id === line.product_id);
+          const product = catalogProducts.find((p) => p.id === line.product_id);
           const fallbackChain =
             Array.isArray(line.pack_chain) && line.pack_chain.length
               ? line.pack_chain
               : line.conversion_ratio && Number(line.conversion_ratio) !== 1
               ? [
-                  { unit: line.unit_symbol || defaultUnit },
+                  { unit: line.unit_symbol || fallbackUnit },
                   {
-                    unit: line.base_unit || defaultUnit,
+                    unit: line.base_unit || fallbackUnit,
                     conversionRatio: Number(line.conversion_ratio),
                   },
                 ]
-              : [{ unit: line.unit_symbol || defaultUnit }];
+              : [{ unit: line.unit_symbol || fallbackUnit }];
+
+          const inputMode =
+            line.input_mode === 'FINAL_AMOUNT' ? 'FINAL_AMOUNT' : 'NET_RATE';
 
           return {
             rowId: generateUuid(),
             productId: line.product_id,
             productCode: line.product_code_snapshot || product?.product_id || '',
             productName: line.product_name_snapshot || product?.name || '',
-            lastPurchasePrice: Number(product?.last_purchase_price || line.net_rate || 0),
-            mrp: Number(product?.mrp || 0),
+            lastPurchasePrice: Number(
+              product?.last_purchase_price ?? line.net_rate ?? 0
+            ),
+            mrp: Number(product?.mrp ?? 0),
             savedTaxRate:
               product?.default_tax_rate !== null &&
               product?.default_tax_rate !== undefined
                 ? Number(product.default_tax_rate)
                 : null,
-            qty: Number(line.qty || 1),
-            unitSymbol: line.unit_symbol || defaultUnit,
+            qty: Number(line.qty ?? 1),
+            unitSymbol: line.unit_symbol || fallbackChain[0]?.unit || fallbackUnit,
             packChain: fallbackChain,
-            inputMode:
-              line.input_mode === 'FINAL_AMOUNT' ? 'FINAL_AMOUNT' : 'NET_RATE',
-            netRate: String(line.net_rate ?? ''),
+            inputMode,
+            netRate:
+              line.net_rate !== null && line.net_rate !== undefined
+                ? String(line.net_rate)
+                : '',
             enteredAmount:
               line.entered_amount !== null && line.entered_amount !== undefined
                 ? String(line.entered_amount)
+                : inputMode === 'FINAL_AMOUNT' && line.line_total !== undefined
+                ? String(line.line_total)
                 : '',
-            gstIncluded: Boolean(line.gst_included ?? true),
+            gstIncluded:
+              line.gst_included !== undefined && line.gst_included !== null
+                ? Boolean(line.gst_included)
+                : true,
             taxRate:
               line.tax_rate !== null && line.tax_rate !== undefined
                 ? Number(line.tax_rate)
@@ -173,18 +247,27 @@ export default function NewBillView({
         })
       );
     } else {
-      setItems([createEmptyLineItem(defaultUnit)]);
+      setItems([createEmptyLineItem(fallbackUnit)]);
     }
 
     const hydrateAttachment = async () => {
-      const existingAtt = await loadBillAttachment(
-        initialEditBill.photo_attachment_id,
-        initialEditBill.id
-      );
+      const existingAtt =
+        initialEditBill.attachment?.blob
+          ? initialEditBill.attachment
+          : await fetchBillAttachment(
+              initialEditBill.photo_attachment_id,
+              initialEditBill.id
+            );
       if (!active) return;
 
+      if (loadedBlobUrlRef.current) {
+        URL.revokeObjectURL(loadedBlobUrlRef.current);
+        loadedBlobUrlRef.current = '';
+      }
+
       if (existingAtt?.blob) {
-        loadedUrl = URL.createObjectURL(existingAtt.blob);
+        const loadedUrl = URL.createObjectURL(existingAtt.blob);
+        loadedBlobUrlRef.current = loadedUrl;
         setAttachment({
           mode: 'photo',
           blob: null,
@@ -215,9 +298,8 @@ export default function NewBillView({
 
     return () => {
       active = false;
-      if (loadedUrl) URL.revokeObjectURL(loadedUrl);
     };
-  }, [initialEditBill, defaultSellerId, defaultUnit, getBillItems, loadBillAttachment, products]);
+  }, [initialEditBill, resetDraft]);
 
   const totals = useMemo(() => {
     const safeDiscount = Math.max(0, Number(discount) || 0);

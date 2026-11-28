@@ -1,6 +1,5 @@
 import {
   Camera,
-  DatabaseBackup,
   KeyRound,
   Languages,
   Lock,
@@ -10,12 +9,11 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Upload,
 } from 'lucide-react';
 import { clsx } from 'clsx';
-import { useToast } from '../../components/ui/Toast';
 import { useSettings } from '../../context/SettingsContext';
 import { useTranslation } from '../../i18n/useTranslation';
+import BackupRestoreCard from './BackupRestoreCard';
 import UnitsManager from './UnitsManager';
 
 function ToggleRow({ label, hint, enabled, onToggle }) {
@@ -54,7 +52,6 @@ function ToggleRow({ label, hint, enabled, onToggle }) {
 
 export default function SettingsView() {
   const { t } = useTranslation();
-  const { toast } = useToast();
   const {
     settings,
     allTaxSlabs,
@@ -325,48 +322,8 @@ export default function SettingsView() {
           </div>
         </section>
 
-        {/* Backup & Restore (Shell ready for Backup module) */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="mb-3 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <DatabaseBackup className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                {t('settings.backupCardTitle')}
-              </h3>
-              <p className="text-xs text-slate-500">{t('settings.backupCardDesc')}</p>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                handleProtectedAction(t('settings.backupCardTitle'), () => {
-                  toast.info(t('settings.backupComingNext'));
-                })
-              }
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
-            >
-              <DatabaseBackup className="h-4 w-4" />
-              <span>{t('settings.exportBackupBtn')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                handleProtectedAction(t('settings.backupCardTitle'), () => {
-                  toast.info(t('settings.backupComingNext'));
-                })
-              }
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              <Upload className="h-4 w-4 text-slate-500" />
-              <span>{t('settings.restoreBackupBtn')}</span>
-            </button>
-          </div>
-        </section>
+        {/* Backup & Restore */}
+        <BackupRestoreCard />
 
         {/* Products & Units + Custom Units Manager */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-2">

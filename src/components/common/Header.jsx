@@ -27,6 +27,8 @@ export default function Header({
   shopLocation,
   isOnline: isOnlineProp,
   pendingCount: pendingCountProp,
+  onSelectProduct,
+  onSelectSeller,
 }) {
   const { language, toggleLanguage, t } = useTranslation();
   const { isOnline: networkOnline, pendingCount: networkPending } = useNetworkSync();
@@ -71,7 +73,10 @@ export default function Header({
           {/* Desktop/Tablet OmniSearch */}
           {enableGlobalSearch && (
             <div className="hidden max-w-md flex-1 sm:block">
-              <OmniSearch />
+              <OmniSearch
+                onSelectProduct={onSelectProduct}
+                onSelectSeller={onSelectSeller}
+              />
             </div>
           )}
 
@@ -198,7 +203,10 @@ export default function Header({
         {/* Mobile Second Row OmniSearch */}
         {enableGlobalSearch && (
           <div className="mt-2.5 sm:hidden">
-            <OmniSearch />
+            <OmniSearch
+              onSelectProduct={onSelectProduct}
+              onSelectSeller={onSelectSeller}
+            />
           </div>
         )}
       </div>
