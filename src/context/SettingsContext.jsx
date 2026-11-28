@@ -55,6 +55,7 @@ function applyThemeToDom(theme) {
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle('dark', safeTheme === 'dark');
     document.documentElement.style.colorScheme = safeTheme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', safeTheme === 'dark' ? '#1c231f' : '#fffef9');
   }
 }
 

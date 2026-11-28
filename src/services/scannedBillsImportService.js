@@ -155,7 +155,7 @@ export async function importScannedBills(fileOrPayload) {
           const mrp = Math.max(0, Number(rawItem.mrp) || 0);
           const inputMode = rawItem.input_mode === 'FINAL_AMOUNT' ? 'FINAL_AMOUNT' : 'NET_RATE';
           const netRate = Math.max(0, Number(rawItem.net_rate) || 0);
-          const enteredAmount = Math.max(0, Number(rawItem.entered_amount) || netRate * qty);
+          const enteredAmount = Math.max(0, Number(rawItem.entered_amount ?? netRate * qty));
           const gstIncluded = Boolean(rawItem.gst_included);
           const rawAliases = Array.isArray(rawItem.aliases)
             ? rawItem.aliases.map((a) => String(a ?? '').trim()).filter(Boolean)
@@ -204,6 +204,7 @@ export async function importScannedBills(fileOrPayload) {
 
           taxInputs.push({
             product,
+            scan: rawItem,
             qty,
             unitSymbol,
             conversionRatio: ratio,
@@ -231,9 +232,10 @@ export async function importScannedBills(fileOrPayload) {
           bill_date: billDate,
           seller_id: seller.id,
           seller_snapshot: {
-            name: seller.name,
-            address: seller.address || '',
-            gstin: seller.gstin || '',
+            name: sellerName || seller.name,
+            phone: sellerIn.phone ?? seller.phone ?? '',
+            address: sellerIn.address ?? seller.address ?? '',
+            gstin: sellerIn.gstin ?? seller.gstin ?? '',
           },
           discount: totals.discount,
           tax_breakdown: totals.taxBreakdown,
@@ -243,6 +245,7 @@ export async function importScannedBills(fileOrPayload) {
           has_photo: false,
           photo_attachment_id: null,
           photo_link: null,
+          scanned_totals: rawBill.totals ?? null,
           notes: 'Imported from scanned JSON',
           version: 1,
           created_at: now,
@@ -274,7 +277,13 @@ export async function importScannedBills(fileOrPayload) {
             bill_id: billId,
             product_id: prod.id,
             product_code_snapshot: prod.product_id,
-            product_name_snapshot: prod.name,
+            product_name_snapshot: String(calc.scan.name).trim(),
+            aliases_snapshot: calc.scan.aliases ?? [],
+            needs_review: Boolean(calc.scan.needs_review),
+            note: String(calc.scan.note ?? ''),
+            mrp: calc.mrp,
+            scanned_net_rate: Number(calc.scan.net_rate ?? 0),
+            scanned_entered_amount: Number(calc.scan.entered_amount ?? 0),
             qty: calc.qty,
             unit_symbol: calc.unitSymbol,
             conversion_ratio: calc.conversionRatio,

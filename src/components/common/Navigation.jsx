@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { Menu, X } from 'lucide-react';
 import {
   Building2,
   FileSpreadsheet,
@@ -49,7 +51,8 @@ export default function Navigation({
   collapsed = false,
   onToggleCollapse,
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const sheet=useRef(null);
   const { isOwner } = useSettings();
 
   return (
@@ -208,47 +211,18 @@ export default function Navigation({
         </div>
       </aside>
 
-      {/* Mobile Floating Glassmorphic Bottom Dock */}
-      <nav
-        aria-label="Mobile Bottom Navigation"
-        className="fixed inset-x-3 bottom-3 z-30 rounded-2xl border border-slate-200/90 bg-white/90 pb-[env(safe-area-inset-bottom)] shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800/90 dark:bg-slate-900/90 dark:shadow-black/50 md:hidden"
-      >
-        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto px-2 py-1.5">
-          {NAV_ITEMS.map(({ id, labelKey, icon: Icon, ownerProtected }) => {
-            const isActive = activeTab === id;
-            const showLockHint = ownerProtected && !isOwner;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onTabChange(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'relative flex min-w-[66px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition-all',
-                  isActive
-                    ? 'bg-gradient-to-b from-emerald-500/15 to-teal-500/10 text-emerald-700 ring-1 ring-emerald-500/30 dark:from-emerald-500/20 dark:to-teal-500/15 dark:text-teal-300 dark:ring-emerald-500/40'
-                    : 'text-slate-500 hover:bg-slate-100/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200'
-                )}
-              >
-                <div className="relative">
-                  <Icon
-                    className={cn(
-                      'h-4 w-4 shrink-0',
-                      isActive
-                        ? 'text-emerald-600 dark:text-teal-400'
-                        : 'text-slate-400 dark:text-slate-500'
-                    )}
-                  />
-                  {showLockHint && (
-                    <Lock className="absolute -right-2 -top-1 h-2.5 w-2.5 text-amber-500" />
-                  )}
-                </div>
-                <span className="truncate">{t(labelKey)}</span>
-              </button>
-            );
-          })}
-        </div>
+      <nav className="folio-dock md:hidden" aria-label={language==='hi'?'मुख्य मेन्यू':'Main navigation'}>
+        {['bills','new-bill','products'].map(key=>{
+          const {id,labelKey,icon:Icon}=NAV_ITEMS.find(x=>x.id===key);
+          return <button key={id} aria-current={activeTab===id?'page':undefined} onClick={()=>onTabChange(id)}><Icon size={21}/>{t(labelKey)}</button>;
+        })}
+        <button aria-haspopup="dialog" aria-current={!['bills','new-bill','products'].includes(activeTab)?'page':undefined} onClick={()=>sheet.current.showModal()}><Menu size={21}/>{language==='hi'?'मेन्यू':'Menu'}</button>
       </nav>
+      <dialog className="folio-sheet" ref={sheet} onClick={e=>{if(e.target===e.currentTarget) sheet.current.close();}}>
+        <div><header><h2>{shopName}</h2><button aria-label={language==='hi'?'बंद करें':'Close menu'} onClick={()=>sheet.current.close()}><X/></button></header>
+          {NAV_ITEMS.map(({id,labelKey,icon:Icon})=><button className="sheet-link" key={id} aria-current={activeTab===id?'page':undefined} onClick={()=>{sheet.current.close();onTabChange(id);}}><Icon size={19}/>{t(labelKey)}</button>)}
+        </div>
+      </dialog>
     </>
   );
 }

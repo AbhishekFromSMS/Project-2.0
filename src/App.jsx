@@ -51,6 +51,8 @@ export default function App() {
     }
   }, [displayShopName, t]);
 
+  useEffect(()=>{window.scrollTo(0,0);},[activeTab]);
+
   const handleSplashFinished = useCallback(() => {
     setShowSplash(false);
   }, []);
@@ -217,15 +219,6 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen bg-slate-100 text-slate-800 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
-      {/* Subtle Ambient Command Backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-3xl dark:bg-emerald-500/[0.08]" />
-        <div className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-teal-500/[0.05] blur-3xl dark:bg-teal-500/[0.06]" />
-      </div>
-
       {/* Desktop Left Sidebar Rail + Mobile Floating Bottom Dock */}
       <Navigation
         activeTab={activeTab}
@@ -246,7 +239,7 @@ export default function App() {
           onSelectSeller={handleSelectSellerFromSearch}
         />
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-28 sm:px-6 md:pb-8 lg:px-8">
+        <main data-view={activeTab} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-28 sm:px-6 md:pb-8 lg:px-8">
           {renderActiveView()}
         </main>
       </div>

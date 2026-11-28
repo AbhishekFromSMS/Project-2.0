@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Receipt, Sparkles } from 'lucide-react';
-import { clsx } from 'clsx';
+import ScanDraft from './ScanDraft';
+import { FileInput } from 'lucide-react';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/ui/Toast';
 import { useAppData } from '../../context/AppDataContext';
@@ -59,7 +59,8 @@ export default function NewBillView({
   onSaved = null,
   onCancelEdit = null,
 }) {
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
+  const [scanOpen,setScanOpen]=useState(false);
   const { toast } = useToast();
   const { units, products } = useAppData();
   const { sellers, cashDefaultSeller } = useSellers();
@@ -69,7 +70,7 @@ export default function NewBillView({
   const defaultSellerId = cashDefaultSeller?.id || '';
 
   const [header, setHeader] = useState({
-    billType: 'GST',
+    billType: 'NON_GST',
     sellerId: defaultSellerId,
     billNumber: '',
     billDate: todayIsoDate(),
@@ -105,7 +106,7 @@ export default function NewBillView({
       loadedBlobUrlRef.current = '';
     }
     setHeader({
-      billType: 'GST',
+      billType: 'NON_GST',
       sellerId: defaultSellerId,
       billNumber: '',
       billDate: todayIsoDate(),
@@ -510,58 +511,14 @@ export default function NewBillView({
     resetDraft();
   };
 
-  const activeItemsCount = items.filter((line) => line.productId).length;
-
+  if (scanOpen) return <ScanDraft onClose={()=>setScanOpen(false)} onSaved={()=>{setScanOpen(false);onSaved?.();}}/>;
   return (
-    <div className="space-y-5">
-      {/* Command Summary Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-white via-white to-emerald-50/40 px-5 py-4 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/25">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-600/20">
-            <Receipt className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-              {t('newBill.pageTitle')}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
-              {t('newBill.pageSubtitle')}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={clsx(
-              'inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold',
-              header.billType === 'GST'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
-                : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
-            )}
-          >
-            {header.billType === 'GST' ? t('newBill.gstBill') : t('newBill.nonGstCash')}
-          </span>
-
-          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200">
-            {t('newBill.itemsCountBadge', { count: activeItemsCount || items.length })}
-          </span>
-
-          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold tabular-nums text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-teal-300">
-            {formatINR(totals.totalAmount)}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white px-3 py-1 text-xs font-semibold text-emerald-700 shadow-2xs dark:border-emerald-500/30 dark:bg-slate-950/60 dark:text-teal-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>
-              {initialEditBill
-                ? initialEditBill.bill_number
-                  ? t('newBill.editingBadge', { billNo: initialEditBill.bill_number })
-                  : t('newBill.cashEditingBadge')
-                : t('newBill.quickTip')}
-            </span>
-          </span>
-        </div>
-      </div>
+    <div className="space-y-5 folio-billing">
+      <header className="folio-heading">
+        <div><p>{new Intl.DateTimeFormat(language==='hi'?'hi-IN':'en-IN',{weekday:'long',day:'numeric',month:'long'}).format(new Date(header.billDate || todayIsoDate()))}</p>
+        <h2>{initialEditBill ? (language==='hi'?'बिल बदलें':'Edit purchase') : (language==='hi'?'खरीद दर्ज करें':'Record purchase')}</h2></div>
+        {!initialEditBill&&<button className="folio-import" onClick={()=>setScanOpen(true)}><FileInput size={19}/><span>{language==='hi'?'JSON लाएँ':'Import JSON'}</span></button>}
+      </header>
 
       <BillHeaderForm
         header={header}
@@ -605,6 +562,8 @@ export default function NewBillView({
           />
         </div>
       </div>
+
+      <div className="manual-savebar"><div><small>{t('newBill.grandTotal')}</small><strong>{formatINR(totals.totalAmount)}</strong></div><button className="folio-primary" disabled={isSaving} onClick={()=>void executeSave(false)}>{t(initialEditBill?'newBill.updateBillBtn':'newBill.saveBillBtn')}</button></div>
 
       <QuickSellerModal
         isOpen={isQuickSellerOpen}

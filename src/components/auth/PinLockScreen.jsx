@@ -227,7 +227,7 @@ export default function PinLockScreen({
   const isSetup = mode === 'setup';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-slate-950 px-4 py-6 text-slate-800 dark:text-slate-100">
+    <div className="folio-gate">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
@@ -237,7 +237,7 @@ export default function PinLockScreen({
 
       {/* Top Bar: Shop Identity + Theme & Language Switcher */}
       <div className="relative mb-4 flex w-full max-w-md items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5 text-white">
+        <div className="flex min-w-0 items-center gap-2.5 text-slate-900 dark:text-slate-100">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-md shadow-emerald-600/30">
             <Store className="h-4 w-4 text-white" />
           </div>
@@ -295,7 +295,7 @@ export default function PinLockScreen({
       </div>
 
       {/* Main Card */}
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="gate-paper relative w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-5 flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-teal-300">
             {isSetup ? <ShieldCheck className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
