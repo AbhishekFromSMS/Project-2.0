@@ -35,6 +35,8 @@ export function buildPdfDocument(register, { title = 'GST Purchase Register' } =
 
   autoTable(doc, {
     startY: 15,
+    margin: { left: 8, right: 8 },
+    tableWidth: 281,
     head: [HEADERS],
     body,
     foot: [[
@@ -48,16 +50,16 @@ export function buildPdfDocument(register, { title = 'GST Purchase Register' } =
     footStyles: { fillColor: [255, 255, 255], textColor: [15, 23, 42], fontStyle: 'bold', halign: 'right' },
     columnStyles: {
       0: { cellWidth: 9, halign: 'center' },
-      1: { cellWidth: 48 },
-      2: { cellWidth: 29 },
-      3: { cellWidth: 19 },
-      4: { cellWidth: 28 },
-      5: { cellWidth: 19, halign: 'right' },
-      6: { cellWidth: 19, halign: 'right' },
-      7: { cellWidth: 22, halign: 'right' },
-      8: { cellWidth: 18, halign: 'right' },
-      9: { cellWidth: 22, halign: 'right' },
-      10: { cellWidth: 14, halign: 'right' },
+      1: { cellWidth: 42 },
+      2: { cellWidth: 27 },
+      3: { cellWidth: 18 },
+      4: { cellWidth: 25 },
+      5: { cellWidth: 18, halign: 'right' },
+      6: { cellWidth: 18, halign: 'right' },
+      7: { cellWidth: 21, halign: 'right' },
+      8: { cellWidth: 17, halign: 'right' },
+      9: { cellWidth: 20, halign: 'right' },
+      10: { cellWidth: 13, halign: 'right' },
     },
     didParseCell(data) {
       if (data.section === 'body') {

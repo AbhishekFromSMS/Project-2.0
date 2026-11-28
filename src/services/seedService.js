@@ -7,6 +7,10 @@ const SEED_MARKER_ID = 'seed_initialized';
 
 const DEFAULT_SETTINGS = {
   id: 'default',
+  shopName: 'ShyamBihari General Store',
+  shopLocation: 'Lohta, Varanasi, UP',
+  theme: 'light',
+  staffCanViewKhareedRate: true,
   language: 'en',
   activeTaxSlabs: [0, 5, 18],
   enableQuantityBreakdown: true,
