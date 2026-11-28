@@ -51,11 +51,15 @@
 | **TKT-006 + TKT-007 (UI) + TKT-008 + TKT-009 + TKT-013 + TKT-027** | Hooks (`useSellers`, `useProducts`, `useBills`, `useCatalogs`), full `NewBillView`, `ProductsView`, `CompaniesView`, `CategoriesView`, `en.js`/`hi.js` | **Antigravity** | `DONE` |
 | **TKT-011 + TKT-012 + TKT-014 + TKT-015/016 (UI) + TKT-017 (UI)** | `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `DONE` |
 
-### Sprint 5 — Final WebApp Integration, Schema Alignment & QA Tests (Active Parallel Split)
-| Ticket | Title | Assigned To | Owned Files / Folders | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **WebApp Cross-Page Wiring & Field Alignment** | Mount `BackupRestoreCard` in `SettingsView`, wire `Edit Bill` & `OmniSearch` navigation in `App.jsx`/`Header.jsx`, align `BillsListView`/`BillDetailModal`/`BillRow` fields with `useBills.js` | **Antigravity** | `src/App.jsx`, `src/components/common/Header.jsx`, `src/features/settings/SettingsView.jsx`, `src/features/bills/*`, `src/features/billing/NewBillView.jsx`, `src/features/products/ProductsView.jsx`, `src/features/sellers/SellersView.jsx`, `src/i18n/*` | `READY TO START` |
-| **TKT-022 (Expanded Service & Auth QA Tests)** | Expand Vitest suite covering GST/FinalAmount/Register/PDF/Excel roundtrips, multi-level pack chains, alias ranking, and `pinAuthService` | **Codex** | `src/services/__tests__/*.test.js` | `READY TO START` |
+### Sprint 5 — Final WebApp Integration, Schema Alignment & QA Tests (Completed & Merged to `main`)
+| Ticket | Title | Assigned To | Status |
+| :--- | :--- | :--- | :--- |
+| **WebApp Cross-Page Wiring & Field Alignment** | Mount `BackupRestoreCard` in `SettingsView`, wire `Edit Bill` & `OmniSearch` navigation in `App.jsx`/`Header.jsx`, align `BillsListView`/`BillDetailModal`/`BillRow` fields with `useBills.js` | **Antigravity** | `DONE` |
+| **TKT-022 (Expanded Service & Auth QA Tests)** | Expand Vitest suite covering GST/FinalAmount/Register/PDF/Excel roundtrips, multi-level pack chains, alias ranking, and `pinAuthService` | **Codex** | `DONE` |
+
+### Phase 1 WebApp Status: `COMPLETE — READY FOR OWNER LIVE REVIEW`
+- All WebApp tickets (`TKT-001`–`TKT-019`, `TKT-022` unit suite, `TKT-024`, `TKT-027`, `TKT-028`) are built, integrated, and passing on `main`.
+- **Next Phase (Phase 2 — On Owner Approval After WebApp Review):** Native Android APK (`TKT-020`, `TKT-026`) + Cloud Sync (`TKT-021`) + optional Barcode Scanner (`TKT-023`).
 | **TKT-007** | Bill Photo Compression (`imageService.js`) & `BillAttachmentWidget` | TKT-002, TKT-004 | Codex / Antigravity | `QUEUED` |
 | **TKT-006** | `BillHeaderForm` & `QuickSellerModal` | TKT-003, TKT-004 | Antigravity | `QUEUED` |
 | **TKT-008** | Product Autocomplete, Aliases, `QuickProductModal`, `[📦]` Multi-Level Breakdown | TKT-004, TKT-005 | Antigravity | `QUEUED` |
