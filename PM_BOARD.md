@@ -57,25 +57,11 @@
 | **WebApp Cross-Page Wiring & Field Alignment** | Mount `BackupRestoreCard` in `SettingsView`, wire `Edit Bill` & `OmniSearch` navigation in `App.jsx`/`Header.jsx`, align `BillsListView`/`BillDetailModal`/`BillRow` fields with `useBills.js` | **Antigravity** | `DONE` |
 | **TKT-022 (Expanded Service & Auth QA Tests)** | Expand Vitest suite covering GST/FinalAmount/Register/PDF/Excel roundtrips, multi-level pack chains, alias ranking, and `pinAuthService` | **Codex** | `DONE` |
 
-### Phase 1 WebApp Status: `COMPLETE — READY FOR OWNER LIVE REVIEW`
-- All WebApp tickets (`TKT-001`–`TKT-019`, `TKT-022` unit suite, `TKT-024`, `TKT-027`, `TKT-028`) are built, integrated, and passing on `main`.
-- **Next Phase (Phase 2 — On Owner Approval After WebApp Review):** Native Android APK (`TKT-020`, `TKT-026`) + Cloud Sync (`TKT-021`) + optional Barcode Scanner (`TKT-023`).
-| **TKT-007** | Bill Photo Compression (`imageService.js`) & `BillAttachmentWidget` | TKT-002, TKT-004 | Codex / Antigravity | `QUEUED` |
-| **TKT-006** | `BillHeaderForm` & `QuickSellerModal` | TKT-003, TKT-004 | Antigravity | `QUEUED` |
-| **TKT-008** | Product Autocomplete, Aliases, `QuickProductModal`, `[📦]` Multi-Level Breakdown | TKT-004, TKT-005 | Antigravity | `QUEUED` |
-| **TKT-009** | `BillSummaryCard`, `useBills`, Transactional Save & Price History | TKT-005..008 | Antigravity | `QUEUED` |
-| **TKT-010** | Zoomable `ImageLightbox` & `zoomMath.js` | TKT-007 | Codex | `QUEUED` |
-| **TKT-011** | `BillsListView`, `BillRow`, `BillDetailModal` | TKT-009, TKT-010 | Antigravity | `QUEUED` |
-| **TKT-012** | Global `OmniSearch` (`Ctrl+K` / `/`) with Alias & Typo Match | TKT-003, TKT-004, TKT-009 | Codex | `QUEUED` |
-| **TKT-013** | `ProductsView`, `ProductFormModal`, `ProductDetailModal` | TKT-009, TKT-010 | Antigravity | `QUEUED` |
-| **TKT-014** | `SellersView`, `SellerFormModal`, `SellerDetailModal` | TKT-003, TKT-009 | Codex | `QUEUED` |
-| **TKT-027** | Companies & Categories Pages + Inline Pickers | TKT-002, TKT-008, TKT-013, TKT-017 | Antigravity | `QUEUED` |
-| **TKT-015** | `registerService.js` & `RegisterTable.jsx` (CA GST Register) | TKT-005, TKT-009 | Codex | `QUEUED` |
-| **TKT-016** | `exportExcelService.js` & `exportPdfService.js` | TKT-015 | Codex | `QUEUED` |
-| **TKT-017** | `backupService.js` & `BackupRestoreCard.jsx` | TKT-002 | Codex | `QUEUED` |
-| **TKT-018** | Interactive `SettingsView` (All Toggles + Language) | TKT-004 | Antigravity | `QUEUED` |
-| **TKT-019** | `useUnits` & `UnitsManager` (Add & Safe-Delete) | TKT-003, TKT-018 | Antigravity | `QUEUED` |
-| **TKT-022** | Vitest + Playwright Automated Test Suite | TKT-005, TKT-009, TKT-015 | Codex | `QUEUED` |
+### Sprint 6 — UI Redesign ("Modern Retail Command Center"), Dark Mode, Clean Seed & Cash Bill Polish (Active Parallel Split)
+| Ticket | Title | Assigned To | Owned Files / Folders | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **UI Redesign + Dark Mode + Shop Identity + Optional Cash Bill No + Clean Sync Pill** | Update shop name to `"ShyamBihari General Store"` / `"Lohta, Varanasi, UP"`, full Light/Dark mode (`darkMode: 'class'`), sleek desktop left sidebar rail + glassmorphic header + modern elevated card UI, honest Local Ready pill (no fake `25 Pending`), optional Invoice No in `NON_GST` mode | **Antigravity** | `tailwind.config.js`, `src/index.css`, `src/App.jsx`, `src/main.jsx`, `src/context/SettingsContext.jsx`, `src/hooks/useNetworkSync.js`, `src/hooks/useBills.js`, `src/components/common/Header.jsx`, `src/components/common/Navigation.jsx`, `src/components/common/SplashScreen.jsx`, `src/components/ui/*`, `src/components/auth/*`, `src/features/billing/*`, `src/features/products/*`, `src/features/companies/*`, `src/features/categories/*`, `src/features/settings/SettingsView.jsx`, `src/features/settings/UnitsManager.jsx`, `src/i18n/*` | `READY TO START` |
+| **Clean Sellers Seed + Test Fixtures + PDF Width Fix + Dark Mode/Sleek Polish on Codex Views** | Remove 12 demo sellers from `seedSellers.js` (keep only Cash default; move demo sellers to test fixtures), update `seedService.js` (`ShyamBihari General Store`, `Lohta, Varanasi, UP`, `theme: 'light'`), fix `exportPdfService.js` 22-unit width warning, polish Dark Mode & sleek cards across `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `src/data/seedSellers.js`, `src/services/seedService.js`, `src/services/exportPdfService.js`, `src/services/__tests__/*`, `src/components/common/OmniSearch.jsx`, `src/features/bills/*`, `src/features/sellers/*`, `src/features/reports/*`, `src/features/settings/BackupRestoreCard.jsx` | `READY TO START` |
 
 ### Phase 2 — Native Android APK & Cloud Sync (After WebApp Sign-off)
 - `TKT-020` Native Android APK (`android/`)

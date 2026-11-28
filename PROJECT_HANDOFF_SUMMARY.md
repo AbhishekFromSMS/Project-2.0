@@ -7,12 +7,16 @@
 
 ## 1. Project & Owner Preferences (Confirmed Decisions)
 
-- **Project Name:** `shop-purchase-tracker` (**Shop Purchase & Invoice Tracker**) — Offline-First WebApp + Native Android `.apk` for retail/wholesale shopkeepers (`Shree Balaji Traders`, `Varanasi, UP` default).
+- **Project Name:** `shop-purchase-tracker` (**Shop Purchase & Invoice Tracker**) — Offline-First WebApp + Native Android `.apk` for retail/wholesale shopkeepers (`ShyamBihari General Store`, `Lohta, Varanasi, UP` default).
 - **GitHub Repository:** `https://github.com/AbhishekFromSMS/Project-2.0`
 - **Role of Assistant:** **Project Manager (PM)** — the user does not want to track tickets, dependencies, or file conflicts manually. The PM decides what comes next, enforces strict non-overlapping file ownership, gives copy-paste prompts for **Antigravity** and **Codex**, reviews/merges their branches into `main`, updates `PM_BOARD.md`, and syncs both worktrees.
 - **Build Strategy:** **WebApp first** (so the user can review the live UI, flow, and language in browser before Phase 2 Android APK + Cloud Sync).
-- **WebApp UI/UX Standard:**
-  - Modern, non-generic, **card-style spacious layout** (`max-w-[1440px]`, elevated `rounded-2xl` cards, `emerald-600` primary accents on `slate-100` canvas, effortless 1-click navigation across 8 tabs: `New Bill`, `Bills`, `Products`, `Companies`, `Categories`, `Sellers`, `Reports`, `Settings`).
+- **WebApp UI/UX Standard (Updated After User Review):**
+  - Elevated, non-generic **"Modern Retail Command Center"** aesthetic (`max-w-[1440px]`, sleek desktop left sidebar rail + glassmorphic top command header + floating mobile bottom dock, crisp micro-borders, subtle ambient accents, `tabular-nums`, effortless 1-click navigation across 8 tabs: `New Bill`, `Bills`, `Products`, `Companies`, `Categories`, `Sellers`, `Reports`, `Settings`).
+  - **Full Light & Dark Mode (`theme: 'light' | 'dark'`):** Toggleable in Header & Settings (`darkMode: 'class'`).
+  - **Clean Production Seed:** Seed ONLY `"Cash Purchase (Default)"` + 11 default units (NO 12 demo sellers in prod; keep demo sellers strictly in test fixtures).
+  - **Honest Local Status Pill:** Do NOT display `"25 Pending"` from initial seed rows when Cloud Sync (`VITE_SYNC_ENABLED`) is `false` — show `"Saved Locally"` / `"Local Mode"`.
+  - **Cash / Non-GST Rule:** Invoice Number is **optional** in `NON_GST` mode (required only in `GST` mode).
 - **Bilingual English + Everyday Conversational Hindi ("Bol-Chaal" Hindi):**
   - 1-click **`Eng / हिं`** toggle in `Header.jsx` and `SettingsView.jsx` backed by `src/i18n/en.js`, `src/i18n/hi.js`, and `src/i18n/useTranslation.js` (persisted in `app_settings.language`).
   - Hindi copy MUST stay simple, everyday shopkeeper Hindi (*bol-chaal ki bhaasha*, e.g., `नया बिल`, `पुराने बिल`, `सामान`, `सप्लायर`, `कंपनियां`, `कैटेगरी`, `पिछला खरीद रेट`, `कुल रकम`, `बिल सेव करें और रेट अपडेट करें`) — never stiff/difficult literary Sanskritized Hindi.
@@ -80,16 +84,22 @@
 
 ---
 
-## 6. Pending Next Phases (What Comes Next)
+## 6. Current Active Sprint & Pending Next Phases
 
-1. **Owner Live WebApp Review (`npm run dev` -> `http://localhost:3000`):**
-   - Collect any UI, layout, Hindi wording, PDF column-width, or workflow feedback from the user and fix via Sprint 6 if needed.
-   - Ask remaining open decisions right before they are needed:
+1. **Sprint 6 (In Progress — Ready to Run in Parallel on Antigravity & Codex):**
+   - Update store identity to **`ShyamBihari General Store`** / **`Lohta, Varanasi, UP`**.
+   - Remove the 12 demo Varanasi sellers from production `seedSellers.js` (keep only `"Cash Purchase (Default)"`; keep demo sellers strictly in test fixtures).
+   - Replace confusing `"25 Pending"` badge (which came from 13 seed sellers + 11 seed units + 1 settings row marked `synced: false` before Cloud Sync is enabled) with an honest `"Local Ready"` / `"Saved Locally"` pill when `VITE_SYNC_ENABLED !== 'true'`.
+   - Make `Invoice No` **optional** in `NON_GST` (Cash) mode (mandatory only in `GST` mode).
+   - Add full **Light / Dark Mode** (`theme: 'light' | 'dark'`, Header toggle + Settings card).
+   - Upgrade WebApp UI from generic cards into a sleek **"Modern Retail Command Center"** (desktop left sidebar rail + glassmorphic top command header + mobile dock + dark obsidian mode + refined typography & interactive stat/action cards) + fix `exportPdfService.js` 22-unit column width warning.
+2. **After Sprint 6 Merges:**
+   - Ask remaining open decisions right before Phase 2:
      - `PD-03`: Intra-state `CGST + SGST` only, or `IGST` toggle for out-of-state purchases?
      - `TD-02`: Cloud provider choice for Phase 2 (`Appwrite` vs `Cloudflare`) using existing accounts/free tiers.
      - `TD-06`: Attachment sync policy (Wi-Fi + cellular vs Wi-Fi only).
      - `SD-01` / `SD-03` / `SD-05`: Offline PIN recovery rule, Staff bill edit window (currently Owner-only), Single-shop vs Multi-shop cloud launch.
-2. **Phase 2 — Native Android APK & Cloud Sync:**
+3. **Phase 2 — Native Android APK & Cloud Sync:**
    - `TKT-020`: Native Kotlin + Jetpack Compose Android APK (`android/`, Room DB, app-private photos, Camera/Photo Picker, Android screen-off -> drop Owner to Staff, Recents removal -> require Login PIN).
    - `TKT-026`: Card-based native Android Overview landing screen.
    - `TKT-021`: Two-way Web <-> Android record & photo cloud sync (`syncService.js` + Android WorkManager/resume sync).

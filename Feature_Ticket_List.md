@@ -24,7 +24,7 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
 | :--- | :--- | :--- | :--- | :--- |
 | **TKT-001** | Project Bootstrap, App Shell & Dual Navigation | F-01 | `Must-Have for Launch` | None |
 | **TKT-002** | Offline-First IndexedDB Storage Engine (`Dexie.js`) | F-02 | `Must-Have for Launch` | TKT-001 |
-| **TKT-003** | Seed Data Loader (12 Varanasi Sellers & 11 Units) | F-13 | `Must-Have for Launch` | TKT-002 |
+| **TKT-003** | Seed Data Loader (`Cash Purchase (Default)` & 11 Units) | F-13 | `Must-Have for Launch` | TKT-002 |
 | **TKT-004** | Settings Store, Feature Toggles & Live Status Hydration | F-01, F-16 | `Must-Have for Launch` | TKT-002, TKT-003 |
 | **TKT-005** | Pure Domain Services: Paise-Safe GST Math, Unit Breakdown & `PRD-XXXX` IDs | F-05, F-06, F-07 | `Must-Have for Launch` | TKT-002 |
 | **TKT-006** | Interactive Bill Header & Inline Quick Seller Modal | F-03, F-04 | `Must-Have for Launch` | TKT-003, TKT-004 |
@@ -66,7 +66,7 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
   - Desktop (`md:`+) displays top horizontal tabs; mobile (`< md`) displays fixed bottom nav without overlapping page content (`pb-16`).
   - All files under `src/` are cleanly separated and as concise as possible without restricting functionality.
 - **AI Coding Prompt:**
-  > Initialize a fresh React 18 + Vite + Tailwind CSS project named `shop-purchase-tracker` with `lucide-react`, `clsx`, and `tailwind-merge`. Configure `vite.config.js` (port 3000), `tailwind.config.js` (with `primary` green scale `50/100/500/600/700`), and `index.html` (`user-scalable=no` mobile POS viewport, `bg-slate-100 text-slate-800`). Build `src/App.jsx` and `src/components/common/`: `SplashScreen.jsx`, `Header.jsx` (default shop `"Shree Balaji Traders"`, `"Varanasi, UP"`, `OmniSearch` slot, and Offline/Sync pills), `OmniSearch.jsx` (search input shell), and `Navigation.jsx` (desktop top bar + mobile fixed bottom bar across `new-bill`, `bills`, `products`, `sellers`, `reports`, `settings`). Create modular initial view layouts for `NewBillView` (`BillHeaderForm`, `BillAttachmentWidget`, `BillItemsTable`, `BillItemRow`, `BillSummaryCard`), `BillsListView`, `ProductsView`, `SellersView`, `ReportsView`, and `SettingsView`. Keep files clean, modular, and concise without restricting functionality.
+  > Initialize a fresh React 18 + Vite + Tailwind CSS project named `shop-purchase-tracker` with `lucide-react`, `clsx`, and `tailwind-merge`. Configure `vite.config.js` (port 3000), `tailwind.config.js` (with `primary` green scale `50/100/500/600/700`), and `index.html` (`user-scalable=no` mobile POS viewport, `bg-slate-100 text-slate-800`). Build `src/App.jsx` and `src/components/common/`: `SplashScreen.jsx`, `Header.jsx` (default shop `"ShyamBihari General Store"`, `"Lohta, Varanasi, UP"`, `OmniSearch` slot, and Offline/Local/Sync pills), `OmniSearch.jsx` (search input shell), and `Navigation.jsx` (desktop sidebar/tabs + mobile fixed bottom bar across `new-bill`, `bills`, `products`, `sellers`, `reports`, `settings`). Create modular initial view layouts for `NewBillView` (`BillHeaderForm`, `BillAttachmentWidget`, `BillItemsTable`, `BillItemRow`, `BillSummaryCard`), `BillsListView`, `ProductsView`, `SellersView`, `ReportsView`, and `SettingsView`. Keep files clean, modular, and concise without restricting functionality.
 
 ---
 
@@ -86,18 +86,18 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
 
 ---
 
-### TKT-003: Seed Data Loader (12 Varanasi Sellers & 11 Default Units)
+### TKT-003: Seed Data Loader (`Cash Purchase (Default)` & 11 Default Units)
 - **PRD Ref:** `F-13`
 - **Priority:** `Must-Have for Launch`
 - **Dependencies:** `TKT-002`
 - **Description:**  
-  Create `src/data/seedSellers.js`, `src/data/seedUnits.js`, and `src/services/seedService.js` to idempotently populate the local database on first launch with: (1) a `"Cash Purchase (Default)"` seller (`is_cash_default: true`), (2) 12 realistic Varanasi wholesale sellers (Name, Varanasi Address, valid-format 15-char `09...` GSTIN, optional Phone), and (3) 11 default units (`pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`) as removable starter units.
+  Create `src/data/seedSellers.js`, `src/data/seedUnits.js`, and `src/services/seedService.js` to idempotently populate the local database on first launch with: (1) ONLY the `"Cash Purchase (Default)"` seller (`is_cash_default: true`) so the supplier list starts clean with zero preloaded demo vendors, and (2) 11 default units (`pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`) as removable starter units. *(Any multi-seller demo data lives strictly in `src/services/__tests__/` fixtures.)*
 - **Acceptance Criteria:**
-  - Running `initializeSeedData()` on an empty DB inserts exactly 1 Cash default + 12 Varanasi Sellers and 11 removable starter units.
+  - Running `initializeSeedData()` on an empty DB inserts ONLY 1 `"Cash Purchase (Default)"` seller and 11 removable starter units.
   - Re-running `initializeSeedData()` on subsequent app launches does NOT create duplicates (checks `sync_meta.seed_initialized`).
   - Seed data and loader stay cleanly separated (`seedSellers`, `seedUnits`, `seedService`) and concise.
 - **AI Coding Prompt:**
-  > In the project root, create `src/data/seedSellers.js`, `src/data/seedUnits.js`, and `src/services/seedService.js` (keep each file concise and modular). `seedSellers.js` must export 1 default `"Cash Purchase (Default)"` entry (`is_cash_default: true`) plus 12 Varanasi suppliers with realistic local addresses (e.g., Visheshwarganj Mandi, Golghar, Maidagin, Lanka), valid-format `09...` 15-character GSTINs, and phone numbers. `seedUnits.js` must export the 11 removable starter units: `pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`. `seedService.js` must check `sync_meta` in Dexie (`src/services/db.js`) so seeding runs idempotently once on first launch without duplicating data on reloads.
+  > In the project root, create `src/data/seedSellers.js`, `src/data/seedUnits.js`, and `src/services/seedService.js` (keep each file concise and modular). `seedSellers.js` must export ONLY 1 default `"Cash Purchase (Default)"` entry (`is_cash_default: true`)—do NOT include demo sellers in production seed data (keep demo sellers in test fixtures only). `seedUnits.js` must export the 11 removable starter units: `pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`. `seedService.js` must check `sync_meta` in Dexie (`src/services/db.js`) so seeding runs idempotently once on first launch without duplicating data on reloads.
 
 ---
 
@@ -147,7 +147,7 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
 - **Acceptance Criteria:**
   - Supplier `<select>` loads all active sellers from Dexie sorted cleanly with `"Cash Purchase (Default)"` selected initially.
   - Clicking `+` opens `QuickSellerModal`, validates non-empty Name (and optional 15-char GSTIN format), saves to Dexie, and auto-selects the newly created seller without clearing entered line items.
-  - Toggling `GST Bill` vs `Non-GST / Cash` updates bill draft state immediately.
+  - Toggling `GST Bill` vs `Non-GST / Cash` updates bill draft state immediately. **In `Non-GST / Cash` mode, `Invoice No` is optional (not required to save). In `GST Bill` mode, `Invoice No` remains mandatory.**
 - **AI Coding Prompt:**
   > In the project root, create `src/components/ui/Modal.jsx`, `src/hooks/useSellers.js`, and `src/features/billing/QuickSellerModal.jsx` (keep each file concise and modular without restricting functionality). Build `src/features/billing/BillHeaderForm.jsx` to accept controlled props (`billHeader`, `onChange`, `sellers`, `onSellerCreated`), defaulting `sellerId` to the `"Cash Purchase (Default)"` record from Dexie, plus Invoice No, Date (default today), and `GST Bill` / `Non-GST / Cash` segmented toggle. Clicking the `UserPlus` button must open `QuickSellerModal` with Name (required), Address, GSTIN (optional, validated if provided), and Phone; saving persists the seller to IndexedDB via `storageService` and immediately selects it in `BillHeaderForm`.
 
@@ -205,7 +205,7 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
   - Clicking **Save Bill & Update Rates** persists bill, items, optional photo Blob, and product price history in one Dexie transaction.
   - Double-tapping Save cannot create duplicate bills; Reset clears the form back to defaults.
 - **AI Coding Prompt:**
-  > In the project root, create `src/components/ui/Toast.jsx` and `src/hooks/useBills.js`, and wire `src/features/billing/NewBillView.jsx` and `BillSummaryCard.jsx` (keep each file concise and modular without restricting functionality). Manage the complete new-bill draft state in `NewBillView` (header, attachment, line items, discount) and compute live totals via `taxService.calculateBillTotals`. On Save, lock the button (`isSaving`) to prevent double-taps, validate required fields (seller, bill number, >= 1 item), and execute a Dexie `db.transaction('rw', ...)` in `useBills.saveBill()` that saves `purchase_bills` (with `seller_snapshot`), `bill_items`, `bill_attachments` (if Blob present), updates each product's `last_purchase_price` / `mrp` / `last_bill_id` / `last_seller_name`, and inserts `product_price_history` rows. Show a success toast and reset the draft.
+  > In the project root, create `src/components/ui/Toast.jsx` and `src/hooks/useBills.js`, and wire `src/features/billing/NewBillView.jsx` and `BillSummaryCard.jsx` (keep each file concise and modular without restricting functionality). Manage the complete new-bill draft state in `NewBillView` (header, attachment, line items, discount) and compute live totals via `taxService.calculateBillTotals`. On Save, lock the button (`isSaving`) to prevent double-taps, validate required fields (seller, bill number when `billType === 'GST'`—optional when `billType === 'NON_GST'`, >= 1 item), and execute a Dexie `db.transaction('rw', ...)` in `useBills.saveBill()` that saves `purchase_bills` (with `seller_snapshot`), `bill_items`, `bill_attachments` (if Blob present), updates each product's `last_purchase_price` / `mrp` / `last_bill_id` / `last_seller_name`, and inserts `product_price_history` rows. Show a success toast and reset the draft.
 
 ---
 
@@ -273,13 +273,13 @@ Each ticket below breaks the PRD (the feature IDs in the PRD) into a **from-scra
 - **Priority:** `Must-Have for Launch`
 - **Dependencies:** `TKT-003`, `TKT-009`
 - **Description:**  
-  Connect `SellersView.jsx` to Dexie `sellers` (showing the 12 seeded Varanasi vendors + any user-added suppliers), add `SellerFormModal.jsx` (Create/Edit with GSTIN format check), and `SellerDetailModal.jsx` listing all non-deleted bills from that supplier with total spend summary.
+  Connect `SellersView.jsx` to Dexie `sellers` (`"Cash Purchase (Default)"` + user-added suppliers only), add `SellerFormModal.jsx` (Create/Edit with GSTIN format check), and `SellerDetailModal.jsx` listing all non-deleted bills from that supplier with total spend summary.
 - **Acceptance Criteria:**
-  - Renders seeded Varanasi sellers and custom sellers dynamically.
+  - Renders active sellers dynamically with zero preloaded demo suppliers.
   - Users can add or edit a seller; `"Cash Purchase (Default)"` cannot be deleted.
   - Clicking a seller opens `SellerDetailModal` showing all purchase bills linked to `seller.id`.
 - **AI Coding Prompt:**
-  > In the project root, create `src/features/sellers/SellerFormModal.jsx` and `SellerDetailModal.jsx`, and connect `src/features/sellers/SellersView.jsx` to `useSellers` (keep each file concise and modular without restricting functionality). Render all active sellers from Dexie (including the 12 seeded Varanasi suppliers), support `+ Add Supplier` and Edit via `SellerFormModal`, and open `SellerDetailModal` on card click to show supplier info and a table of all linked `purchase_bills` with total purchase amount.
+  > In the project root, create `src/features/sellers/SellerFormModal.jsx` and `SellerDetailModal.jsx`, and connect `src/features/sellers/SellersView.jsx` to `useSellers` (keep each file concise and modular without restricting functionality). Render all active sellers from Dexie, support `+ Add Supplier` and Edit via `SellerFormModal`, and open `SellerDetailModal` on card click to show supplier info and a table of all linked `purchase_bills` with total purchase amount.
 
 ---
 

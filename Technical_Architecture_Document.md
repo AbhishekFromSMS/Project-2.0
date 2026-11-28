@@ -102,7 +102,7 @@ shop-purchase-tracker/
 │   ├── index.css                               # Tailwind directives & base typography styles
 │   ├── App.jsx                                 # Root shell, Splash & 6-tab routing
 │   ├── data/
-│   │   ├── seedSellers.js                      # 1 Cash default + 12 Varanasi Sellers seed data
+│   │   ├── seedSellers.js                      # 1 Cash default ("Cash Purchase (Default)") seed only
 │   │   └── seedUnits.js                        # 11 default measurement units seed data
 │   ├── components/
 │   │   ├── common/
@@ -214,7 +214,7 @@ Every syncable table carries **4 standard replication fields**:
 ### 5.2 Table-by-Table Schema Definitions
 
 #### Table 1: `sellers` (Suppliers / Vendors)
-Stores distributors and wholesale suppliers (seeded with 12 Varanasi vendors + a system `"Cash Purchase (Default)"` entry).
+Stores distributors and wholesale suppliers (seeded cleanly with ONLY the system `"Cash Purchase (Default)"` entry; demo vendors live only in test fixtures).
 
 | Field | Type | Constraints / Default | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -271,7 +271,7 @@ Stores every recorded GST or Non-GST purchase bill, totals, tax breakdown summar
 | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | PK | Unique bill identifier |
 | `bill_type` | `TEXT` | CHECK (`'GST'`, `'NON_GST'`) | Distinguishes tax invoices from cash bills |
-| `bill_number` | `TEXT` | NOT NULL, Indexed | Supplier invoice number (e.g., `"INV-1042"`) |
+| `bill_number` | `TEXT` | Indexed (Required for `GST`, Optional for `NON_GST`) | Supplier invoice number (e.g., `"INV-1042"`; may be blank on Cash / Non-GST bills) |
 | `bill_date` | `DATE` | NOT NULL, Indexed | Invoice date (`YYYY-MM-DD`) for monthly reports |
 | `seller_id` | `UUID` | FK -> `sellers.id`, Indexed | Reference to supplier record |
 | `seller_snapshot` | `JSONB` | NOT NULL | `{ name, address, gstin }` frozen at save time |
@@ -355,7 +355,7 @@ Isolates ~150–250KB binary image blobs from `purchase_bills` metadata so listi
 | `updated_at` | `TIMESTAMPTZ` | NOT NULL | Sync timestamp |
 
 #### Table 8: `app_settings` & `sync_meta` (Configuration & Local Sync State)
-- **`app_settings`:** Single settings document (`id: 'default'`) storing `shopName`, `shopLocation`, `enableQuantityBreakdown`, `enableCustomUnits`, `enableBillPhoto`, `enableCameraCapture`, `enablePhotoLink`, `activeTaxSlabs` (`[0, 5, 18]`, with `12`/`28` toggleable), `enableGlobalSearch`, `searchShowsMrp`, `searchShowsLastPrice`, `updated_at`.
+- **`app_settings`:** Single settings document (`id: 'default'`) storing `shopName` (`"ShyamBihari General Store"`), `shopLocation` (`"Lohta, Varanasi, UP"`), `theme` (`'light'` | `'dark'`), `language` (`'en'` | `'hi'`), `staffCanViewKhareedRate` (`true` default), `enableQuantityBreakdown`, `enableCustomUnits`, `enableBillPhoto`, `enableCameraCapture`, `enablePhotoLink`, `activeTaxSlabs` (`[0, 5, 18]`, with `12`/`28` toggleable), `enableGlobalSearch`, `searchShowsMrp`, `searchShowsLastPrice`, `updated_at`.
 - **`sync_meta` (Local Only):** Stores `device_id`, `device_prefix` (for offline `PRD-XXXX` uniqueness if needed), `last_pulled_at`, `seed_initialized` (`boolean`).
 
 ---
@@ -384,8 +384,8 @@ In Vite, **only variables prefixed with `VITE_`** are exposed to client code via
 ```ini
 # Application Identity & Defaults
 VITE_APP_NAME="Shop Purchase Tracker"
-VITE_DEFAULT_SHOP_NAME="Shree Balaji Traders"
-VITE_DEFAULT_SHOP_LOCATION="Varanasi, UP"
+VITE_DEFAULT_SHOP_NAME="ShyamBihari General Store"
+VITE_DEFAULT_SHOP_LOCATION="Lohta, Varanasi, UP"
 VITE_APP_ENV="development"                 # development | staging | production
 
 # Storage & Sync Feature Flags

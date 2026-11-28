@@ -167,7 +167,7 @@ These security choices are intentionally open so we can finalize them based on h
 | ID | Topic | Plain-English Question for You |
 | :--- | :--- | :--- |
 | **SD-01** | **Owner PIN Recovery** | Define offline PIN recovery. First-run setup and Staff-to-Owner verification are required. |
-| **SD-02** | **Staff Access & Hiding Purchase Rates** | When staff use the app, should they be allowed to see `Last Khareed Rate` (purchase cost), or only `MRP` and quantities? |
+| **SD-02** | **Staff Access & Hiding Purchase Rates** | **Confirmed (Option A):** Staff can view `Last Khareed Rate` by default; Owner can toggle it OFF in Settings. |
 | **SD-03** | **Staff Editing Window** | Should staff be blocked from editing *all* saved bills, or allowed to fix a bill within e.g. 15 minutes of saving it? |
 | **SD-04** | **Backup File Encryption** | Should exported JSON backups be plain readable files (easy to inspect/restore) or password-protected? |
 | **SD-05** | **Single Shop vs. SaaS Launch** | Are you building this strictly for one shop first, or planning to onboard multiple independent shopkeepers onto one cloud database? |

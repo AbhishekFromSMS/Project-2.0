@@ -216,11 +216,19 @@ Expose **Companies** and **Categories** as separate catalog pages on web and And
 
 Provide optional, editable alias names in product creation and edit forms, including inline creation. Rank exact matches first, followed by partial and typo-tolerant matches against the product name and aliases. Show the canonical product name in results and let the user choose among matches.
 
-### Modern Card-Style Spacious Layout & Simple Navigation (WebApp Standard)
+### Modern Retail Command-Center Layout, Light/Dark Theme & Simple Navigation (WebApp Standard)
 
-- **Non-Generic, Spacious Canvas:** Expand desktop container width to `max-w-[1440px]` with generous padding (`px-4 sm:px-6 lg:px-8 py-5`) so the workspace feels open, big, and easy on the eyes rather than cramped.
-- **Card-First Visual Hierarchy:** Group forms, summaries, KPIs, and lists inside elevated `rounded-2xl` cards (`border border-slate-200/80 bg-white shadow-sm`) with subtle hover/focus transitions, soft tinted icon badges, and clear visual separation.
-- **Effortless Page Switching:** Keep navigation simple and obvious across pages (`New Bill`, `Bills`, `Products`, `Companies`, `Categories`, `Sellers`, `Reports`, `Settings`) with clear icons + text labels, active highlight pills, and quick-jump action cards where helpful.
+- **Crafted, Non-Generic Layout ("Surprise Me" Standard):**
+  - Replace plain generic boxes with a **sleek Desktop Left Sidebar Rail (`md:`+) + Glassmorphic Top Command Header** (and floating mobile bottom dock `< md`), with generous `max-w-[1440px]` workspace, crisp micro-borders, subtle ambient gradient header accents, tactile segmented controls, and high-contrast tabular numbers (`tabular-nums`).
+  - Keep **Header Status Honest:** When Cloud Sync (`VITE_SYNC_ENABLED`) is `false`, display a calm `"Saved Locally"` / `"Local Ready"` indicator instead of a misleading `"25 Pending"` badge from initial seed rows.
+- **Full Light & Dark Mode (`theme: 'light' | 'dark'`):**
+  - Enable Tailwind `darkMode: 'class'` and persist `theme` in `app_settings` (+ instant `localStorage` cache to prevent flash).
+  - Expose a 1-click **Sun / Moon** theme toggle in the top `Header` and in `SettingsView`.
+  - **Light Mode:** Warm crisp surfaces (`slate-50`/`white`) with deep `slate-900` ink and `emerald-600` accents.
+  - **Dark Mode:** Deep obsidian canvas (`slate-950` `#020617` / `#090d16`), elevated `slate-900` cards (`border-slate-800`), crisp `slate-100` ink, and glowing `emerald-500` / `teal-400` accents.
+- **Effortless Page Switching:** Keep navigation simple and obvious across pages (`New Bill`, `Bills`, `Products`, `Companies`, `Categories`, `Sellers`, `Reports`, `Settings`) with clear icons + text labels and active highlight pills.
+- **Cash / Non-GST Bill Form Rule:** When `Non-GST / Cash` is selected in `BillHeaderForm`, `Invoice No` is **optional** (hide required `*` indicator and allow saving blank).
+- **Default Store Identity:** `"ShyamBihari General Store"`, `"Lohta, Varanasi, UP"`.
 
 ### Bilingual UI: English & Everyday "Bol-Chaal" Hindi (`en` / `hi`)
 

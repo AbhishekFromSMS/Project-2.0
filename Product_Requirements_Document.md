@@ -19,7 +19,7 @@ The responsive web app and installable native Android APK support the same core 
 ## 2. Target Users — Who It Is For
 
 ### 2.1 Primary Persona: Shop Owner / Chief Buyer (Decision Maker)
-- **Profile:** Owner of a kirana, FMCG, general merchandise, or wholesale/semi-wholesale store (modeled on Indian local trade, e.g., Varanasi wholesale/retail shops; default placeholder profile `"Shree Balaji Traders"`, `"Varanasi, UP"`).
+- **Profile:** Owner of a kirana, FMCG, general merchandise, or wholesale/semi-wholesale store (modeled on Indian local trade; default store profile `"ShyamBihari General Store"`, `"Lohta, Varanasi, UP"`).
 - **Environment:** Switches between shop counter PC and Android phone while visiting mandis or checking stock in low-network godowns.
 - **Core Job-to-be-Done:** Know the exact last purchase rate and MRP of any item within 3 seconds while negotiating with suppliers, keep digital proof of every incoming bill, and hand a clean monthly GST Purchase Register to their CA without manual re-entry.
 
@@ -56,9 +56,9 @@ Features are classified using early-stage startup discipline:
 
 | ID | Feature | Priority | Notes / Scope Summary |
 | :--- | :--- | :--- | :--- |
-| **F-01** | **Responsive App Shell & Dual Navigation** | **Must-Have (P0)** | Lightweight Splash Screen, sticky header (shop badge, Omni-Search, offline/sync status pills), desktop top tabs, and mobile bottom nav across 6 views (`New Bill`, `Bills`, `Products`, `Sellers`, `Reports`, `Settings`). |
+| **F-01** | **Responsive App Shell & Dual Navigation** | **Must-Have (P0)** | Splash Screen, glassmorphic header (shop badge, Omni-Search, Local/Sync status pills, Light/Dark theme & `Eng/हिं` toggles), modern desktop sidebar rail + mobile dock across 8 views (`New Bill`, `Bills`, `Products`, `Companies`, `Categories`, `Sellers`, `Reports`, `Settings`). |
 | **F-02** | **Offline-First Local Storage Engine** | **Must-Have (P0)** | Instant local writes (`IndexedDB`) with `id` (UUIDv4), `updatedAt`, `synced`, and `isDeleted` so 100% of CRUD works offline. |
-| **F-03** | **New Purchase Bill Entry (GST & Non-GST)** | **Must-Have (P0)** | Seller dropdown (default `"Cash Purchase (Default)"`), Invoice No, Date, GST vs. Non-GST toggle, multi-line items, dynamic Taxable/CGST/SGST/Discount/Grand Total, Save & Reset. |
+| **F-03** | **New Purchase Bill Entry (GST & Non-GST)** | **Must-Have (P0)** | Seller dropdown (default `"Cash Purchase (Default)"`), Invoice No (**mandatory for GST bills; optional in Non-GST / Cash mode**), Date, GST vs. Non-GST toggle, multi-line items, dynamic Taxable/CGST/SGST/Discount/Grand Total, Save & Reset. |
 | **F-04** | **Inline Seller & Product Creation** | **Must-Have (P0)** | Create a new Seller (Name, Address, GSTIN, Phone) or Product (`PRD-XXXX`, Name, MRP, Default Tax Rate, Unit) directly inside `New Bill` without losing draft state. |
 | **F-05** | **Unique Product ID (`PRD-XXXX`) Engine** | **Must-Have (P0)** | Auto-generated human-readable IDs (`PRD-0001`, `PRD-0002`...) with optional override for manufacturer SKU/Barcode. |
 | **F-06** | **Quantity Breakdown Popover (`[📦]`)** | **Must-Have (P0)** | Inline popover per line item to configure conversion (e.g., `1 Case = 24 Pcs`), displaying total quantity and unit cost at every level of a configurable pack chain. |
@@ -68,7 +68,7 @@ Features are classified using early-stage startup discipline:
 | **F-10** | **Bill Photo Capture, Compression & Link** | **Must-Have (P0)** | Camera shot / Gallery upload auto-compressed to ~150–250KB in local storage, OR `[ ] Photo Link` checkbox for Google Photos/Drive share URLs. |
 | **F-11** | **In-App Zoomable Image Lightbox** | **Must-Have (P0)** | Modal viewer with smooth touch pinch-zoom, desktop scroll zoom, bounded pan, `+ / - / 100%` reset, and external gallery/link fallback. |
 | **F-12** | **Bills History (Search, Filter, View, Edit, Delete)** | **Must-Have (P0)** | Filter by month/date range, photo/link indicator badges, view full bill detail, add photo later, edit bill, soft-delete (`isDeleted`) with confirmation. |
-| **F-13** | **Products & Sellers Master Catalogs + Seed Data** | **Must-Have (P0)** | Product list + detail (`priceHistory` + `"View Bill Photo"`), Seller list + linked bills, preloaded 12 Varanasi Sellers & 11 default units (`pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`). |
+| **F-13** | **Products & Sellers Master Catalogs + Seed Data** | **Must-Have (P0)** | Product list + detail (`priceHistory` + `"View Bill Photo"`), Seller list + linked bills; clean first-run seed with `"Cash Purchase (Default)"` seller & 11 default units (`pcs`, `cs`, `box`, `pkt`, `kg`, `gm`, `ltr`, `ml`, `bag`, `tin`, `dz`). *(Demo sellers belong in test fixtures only.)* |
 | **F-14** | **Exact GST Purchase Register Export (`.xlsx` & `.pdf`)** | **Must-Have (P0)** | Month/date filter, multi-rate invoice sub-rows (`0%`, `2.5%`, `9%`), exact column schema (`Sr.` | `Seller Name` | `GST Number` | `Date` | `Invoice No` | `CGST` | `SGST` | `Taxable` | `Disc.` | `Amount` | `Per %`), running `TOTAL`, cyan-styled PDF & Excel. |
 | **F-15** | **JSON Database Backup & Restore** | **Must-Have (P0)** | One-click full local DB JSON export and validated restore in Settings (critical safety net for offline-first users). |
 | **F-16** | **Modular Feature Toggles in Settings** | **Should-Have (P1)** | Live ON/OFF toggles for Quantity Breakdown, Custom Units, Bill Photos/Camera/Links, Search display fields, and `12%`/`28%` slabs without deleting code. |
@@ -85,11 +85,11 @@ Features are classified using early-stage startup discipline:
 
 ### Flow 1: First-Time Launch & Setup
 1. User opens the Web App or Android `.apk`.
-2. **Splash Screen** displays shop branding while initializing local storage (`IndexedDB`) and loading initial **Seed Data** (12 Varanasi Sellers + 11 Default Units) if first run.
+2. **Splash Screen** displays shop branding while initializing local storage (`IndexedDB`) and loading initial **Seed Data** (`"Cash Purchase (Default)"` + 11 Default Units) if first run.
 3. After local data is ready, a gently paced splash fade (about 600 ms) leads to setup for two distinct 4-digit PINs on first launch. Confirm the Login PIN and Owner PIN offline. A valid Login PIN opens the app in Staff mode. Owner mode requires a separate Owner PIN submission.
 
 ### Flow 2: Recording a New Purchase Invoice (Core Daily Flow)
-1. **Header Entry:** User stays on `New Bill`. Supplier defaults to `"Cash Purchase (Default)"`, Date defaults to today. User selects a Supplier (or clicks `[+]` to add a new Seller inline), enters `Bill / Invoice No`, and toggles `GST Bill` vs. `Non-GST / Cash`.
+1. **Header Entry:** User stays on `New Bill`. Supplier defaults to `"Cash Purchase (Default)"`, Date defaults to today. User selects a Supplier (or clicks `[+]` to add a new Seller inline), toggles `GST Bill` vs. `Non-GST / Cash`, and enters `Bill / Invoice No` (**required for GST bills; optional for Non-GST / Cash bills**).
 2. **Bill Proof Attachment:**
    - User taps `Camera Shot` (or `Gallery`) to snap the paper bill; app compresses it client-side to ~150–250KB and shows a thumbnail preview.
    - *Alternative:* User checks `[ ] Photo Link` and pastes a Google Photos / Drive URL.
@@ -135,7 +135,7 @@ Cash mode shows the product slab as `X% incl.` or `N/A` if unassigned. New produ
 
 Core workflows ship on both clients:
 - Complete **App Shell** (`SplashScreen`, `Header`, `Navigation`, `OmniSearch`).
-- **Local-First Persistence** (`IndexedDB`) + **12 Varanasi Sellers & 11 Default Units** seed data.
+- **Local-First Persistence** (`IndexedDB`) + **`"Cash Purchase (Default)"` & 11 Default Units** seed data (clean supplier list with zero preloaded demo vendors).
 - **Full New Bill Workflow**: GST/Non-GST, inline Seller & Product (`PRD-XXXX`) creation, `[📦]` Quantity Breakdown, multi-slab `0%/5%/18%` GST math, `lastPurchasePrice` / `MRP` / `priceHistory` updates.
 - **Bill Photo Compression (~150–250KB) + `[ ] Photo Link` + Zoomable Lightbox**.
 - **Bills History** (filter, view, edit, soft-delete) & **Products/Sellers Catalogs**.
@@ -202,14 +202,14 @@ These items remain intentionally open for upcoming product discussions:
 | ID | Topic | Open Question / Options | Impact |
 | :--- | :--- | :--- | :--- |
 | **PD-01** | **Launch platforms** | Native Android APK, responsive web, and sync are required for launch. | Confirmed |
-| **PD-02** | **Shop Profile Configurability** | Should shop name & city (default `"Shree Balaji Traders"`, `"Varanasi, UP"`) be editable in Settings or fixed per build? | Onboarding & white-labeling |
+| **PD-02** | **Shop Profile Configurability** | Default shop profile confirmed as `"ShyamBihari General Store"`, `"Lohta, Varanasi, UP"`; Settings can also allow future customization. | Confirmed |
 | **PD-03** | **Inter-State GST (`IGST`)** | Are all shop purchases intra-state (`CGST + SGST`), or do we need an `IGST` toggle for out-of-state UP purchases? | Tax engine & Reports schema |
 | **PD-04** | **Invoice Discount Entry** | Manual line amounts support post-discount subtotals and GST-inclusive totals. Confirm whether a separate line discount field is also needed. | Invoice math accuracy |
 | **PD-05** | **Non-GST Bills in Reports** | Should `Reports` strictly export GST bills only, or offer a toggle/tab for Cash/Non-GST expense summaries? | CA export workflow |
 | **PD-06** | **Report Column Order** | Confirm exact CA register column sequence: `Sr. | Seller Name | GST Number | Date | Invoice No | CGST | SGST | Taxable | Disc. | Amount | Per %` vs placing `Taxable` before `CGST`/`SGST`. | Excel/PDF template |
 | **PD-07** | **Offline `PRD-XXXX` Uniqueness** | If Phone A and Phone B create new products offline simultaneously, how should `PRD-XXXX` collisions be prevented (device prefix vs. server reassignment)? | Multi-device sync |
-| **PD-08** | **Seed Data Lifecycle** | Should the 12 Varanasi Sellers act as sample demo data (with a `"Clear Sample Data"` button) or permanent starter data? | First-time UX |
-| **PD-09** | **Staff Permissions** | Confirm whether Staff may see Last Khareed Rate. First-run Owner PIN setup and PIN-protected Owner switching are required. | Security & trust |
+| **PD-08** | **Seed Data Lifecycle** | **Confirmed:** Do NOT preload 12 demo sellers in production—seed only `"Cash Purchase (Default)"` + 11 default units; keep demo sellers strictly in automated test fixtures. | Confirmed |
+| **PD-09** | **Staff Permissions** | **Confirmed (Option A):** Staff may view `Last Khareed Rate` by default; Owner can toggle it OFF in Settings. First-run Owner PIN setup and PIN-protected Owner switching are required. | Confirmed |
 
 ---
 
