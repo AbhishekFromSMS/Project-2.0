@@ -27,27 +27,60 @@ export default function ScanDraft({onClose,onSaved}) {
   const [error,setError]=useState(''), [busy,setBusy]=useState(false), [ack,setAck]=useState(false);
   const bill=batch[current];
   const patch=b=>{setAck(false);setBatch(list=>list.map((old,i)=>i===current?{...old,...b}:old));};
+  const amountSource = bill?.amount_source || 'SCANNED_TOTAL';
+  const sourceLabel = amountSource === 'CALCULATED'
+    ? say('Recalculate from line inputs', 'लाइन इनपुट से फिर हिसाब')
+    : amountSource === 'SCANNED_TAXABLE'
+      ? say('Use scanned net amounts + GST', 'स्कैन किया नेट अमाउंट + GST')
+      : say('Use scanned invoice total', 'स्कैन किए बिल का कुल');
+  const units = ['pcs','case','pack','ct','box','pkt','doz','kg','gm','ml','ltr','bag','tin'];
   function load(raw) {
     try {
       const parsed=validateScannedBillsPayload(raw.trim().replace(/^\uFEFF/,''));
-      const drafts=parsed.bills.map(b=>({...b,bill_type:b.bill_type??'NON_GST',seller:{...b.seller},discount:b.discount??0,
-        items:b.items.map(row=>({...blankLine(),...row,aliases:Array.isArray(row.aliases)?row.aliases:[],draftKey:crypto.randomUUID()}))}));
+      const drafts=parsed.bills.map(b=>{
+        const rawTotals=b.totals || {};
+        const totals={
+          total_taxable:Number(rawTotals.total_taxable ?? rawTotals.taxable ?? 0),
+          total_tax:Number(rawTotals.total_tax ?? rawTotals.tax ?? 0),
+          total_amount:Number(rawTotals.total_amount ?? rawTotals.total ?? 0),
+        };
+        return {...b,bill_type:b.bill_type === 'GST' ? 'GST' : 'NON_GST',seller:{...b.seller},
+          discount:b.discount??0,amount_source:b.amount_source || 'SCANNED_TOTAL',totals,
+          items:b.items.map(row=>({...blankLine(),...row,
+            rate:row.rate ?? row.list_rate ?? row.gross_rate ?? '',
+            deal_percent:row.deal_percent ?? row.deal ?? 0,
+            discount_percent:row.discount_percent ?? row.disc_percent ?? row.disc ?? 0,
+            net_amount:row.net_amount ?? row.entered_amount ?? '',
+            aliases:Array.isArray(row.aliases)?row.aliases:[],draftKey:crypto.randomUUID()
+          }))};
+      });
       setBatch(drafts);setCurrent(0);setAck(false);setError('');window.scrollTo(0,0);
     } catch(e){setError(e.message);}
   }
   function linePatch(i,key,value){patch({items:bill.items.map((row,j)=>j===i?{...row,[key]:value}:row)});}
-  const totals=bill ? calculateBillTotals({billType:bill.bill_type,discount:Math.max(0,Number(bill.discount)||0),items:bill.items.map(row=>({
-    qty:Math.max(0,Number(row.qty)||0),taxRate:Math.max(0,Number(row.tax_rate)||0),netRate:Math.max(0,Number(row.net_rate)||0),
-    finalAmount:Math.max(0,Number(row.entered_amount)||0),mode:row.input_mode==='FINAL_AMOUNT'?'FINAL_AMOUNT':'NET_RATE',gstIncluded:row.gst_included
-  }))}):null;
-  const calculated=totals?[totals.totalTaxable,totals.totalTax,totals.totalAmount]:[];
-  const mismatch=bill&&moneyFields.some((k,i)=>bill.totals?.[k]!=null&&Math.round(Number(bill.totals[k])*100)!==Math.round(calculated[i]*100));
+  const calculatedTotals=bill ? calculateBillTotals({
+    billType:bill.bill_type,
+    discount:amountSource === 'CALCULATED' ? Math.max(0,Number(bill.discount)||0) : 0,
+    items:bill.items.map(row=>{
+      const qty=Math.max(0,Number(row.qty)||0), rate=Number(row.rate);
+      const deal=Math.max(0,Number(row.deal_percent)||0), lineDiscount=Math.max(0,Number(row.discount_percent)||0);
+      const derived=Number.isFinite(rate) && rate > 0 ? qty*rate*(1-deal/100)*(1-lineDiscount/100) : Number(row.net_amount ?? row.entered_amount)||0;
+      const useScanned=amountSource !== 'CALCULATED';
+      return {qty,taxRate:Math.max(0,Number(row.tax_rate)||0),netRate:useScanned?(qty?derived/qty:0):Math.max(0,Number(row.net_rate)||0),finalAmount:useScanned?derived:Math.max(0,Number(row.entered_amount)||0),mode:useScanned?'FINAL_AMOUNT':(row.input_mode==='FINAL_AMOUNT'?'FINAL_AMOUNT':'NET_RATE'),gstIncluded:false};
+    })
+  }) : null;
+  const scanned=bill ? bill.totals : null;
+  const scannedTaxable=Number(scanned?.total_taxable)||0, scannedTax=Number(scanned?.total_tax)||0;
+  const scannedInvoiceTotal=Number(scanned?.total_amount)||Number((scannedTaxable+scannedTax).toFixed(2));
+  const calculated=[calculatedTotals?.totalTaxable||0,calculatedTotals?.totalTax||0,calculatedTotals?.totalAmount||0];
+  const selected=[amountSource==='CALCULATED'?calculated[0]:scannedTaxable,amountSource==='CALCULATED'?calculated[1]:scannedTax,amountSource==='CALCULATED'?calculated[2]:scannedInvoiceTotal];
+  const mismatch=bill&&moneyFields.some((k,i)=>Math.round(Number(scanned?.[k]||0)*100)!==Math.round(calculated[i]*100));
   async function save(e) {
     e.preventDefault();if(saving.current)return;
     if(!bill.items.length){setError(say('Add a line item.','एक आइटम जोड़ें।'));return;}
     saving.current=true;setBusy(true);setError('');
     try{
-      const result=await importScannedBills({format:'ShopTracker-ScannedBills',version:1,bills:[bill]});
+      const result=await importScannedBills({format:'ShopTracker-ScannedBills',version:1,bills:[{...bill,amount_source:amountSource,scanned_totals:scanned}]});
       if(!result.importedCount){setError(say('This seller, invoice number and date are already in the register.','इस विक्रेता का यह बिल पहले से दर्ज है।'));return;}
       await refreshData();toast.success(say('Bill saved','बिल सेव हो गया'));
       const remaining=batch.filter((_,i)=>i!==current);setBatch(remaining);setCurrent(0);setAck(false);window.scrollTo(0,0);
