@@ -2,8 +2,20 @@ import { Calendar, FileText, Store, UserPlus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTranslation } from '../../i18n/useTranslation';
 
-export default function BillHeaderForm({ billType, onBillTypeChange }) {
+export default function BillHeaderForm({
+  header,
+  onChange,
+  sellers = [],
+  errors = {},
+  onOpenQuickSeller,
+}) {
   const { t } = useTranslation();
+
+  const selectedSeller = sellers.find((seller) => seller.id === header.sellerId);
+
+  const handleField = (field, value) => {
+    onChange?.({ ...header, [field]: value });
+  };
 
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -21,10 +33,10 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
         <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1">
           <button
             type="button"
-            onClick={() => onBillTypeChange?.('GST')}
+            onClick={() => handleField('billType', 'GST')}
             className={clsx(
               'rounded-lg px-3 py-1.5 text-xs transition-all',
-              billType === 'GST'
+              header.billType === 'GST'
                 ? 'bg-white font-bold text-emerald-700 shadow-xs'
                 : 'font-medium text-slate-500 hover:text-slate-800'
             )}
@@ -33,10 +45,10 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
           </button>
           <button
             type="button"
-            onClick={() => onBillTypeChange?.('NON_GST')}
+            onClick={() => handleField('billType', 'NON_GST')}
             className={clsx(
               'rounded-lg px-3 py-1.5 text-xs transition-all',
-              billType === 'NON_GST'
+              header.billType === 'NON_GST'
                 ? 'bg-white font-bold text-amber-700 shadow-xs'
                 : 'font-medium text-slate-500 hover:text-slate-800'
             )}
@@ -56,15 +68,30 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
             <div className="relative flex-1">
               <Store className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <select
-                defaultValue="cash"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+                value={header.sellerId}
+                onChange={(e) => handleField('sellerId', e.target.value)}
+                className={clsx(
+                  'w-full rounded-xl border bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 sm:text-sm',
+                  errors.sellerId
+                    ? 'border-red-500 focus:ring-red-500/20'
+                    : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+                )}
               >
-                <option value="cash">{t('newBill.supplierPlaceholder')}</option>
-                <option value="gupta">{t('newBill.sampleSellerHint')}</option>
+                {sellers.length === 0 && (
+                  <option value="">{t('newBill.supplierPlaceholder')}</option>
+                )}
+                {sellers.map((seller) => (
+                  <option key={seller.id} value={seller.id}>
+                    {seller.is_cash_default
+                      ? t('sellers.cashDefaultName')
+                      : seller.name}
+                  </option>
+                ))}
               </select>
             </div>
             <button
               type="button"
+              onClick={onOpenQuickSeller}
               title={t('newBill.addQuickSeller')}
               aria-label={t('newBill.addQuickSeller')}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
@@ -72,6 +99,21 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
               <UserPlus className="h-4 w-4" />
             </button>
           </div>
+          {errors.sellerId && (
+            <p className="mt-1 text-[11px] font-medium text-red-600">
+              {errors.sellerId}
+            </p>
+          )}
+          {selectedSeller && !selectedSeller.is_cash_default && (
+            <p className="mt-1 truncate text-[11px] text-slate-500">
+              {[
+                selectedSeller.gstin ? `GSTIN: ${selectedSeller.gstin}` : '',
+                selectedSeller.address || '',
+              ]
+                .filter(Boolean)
+                .join(' • ')}
+            </p>
+          )}
         </div>
 
         {/* Invoice No */}
@@ -81,9 +123,21 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
           </label>
           <input
             type="text"
+            value={header.billNumber}
+            onChange={(e) => handleField('billNumber', e.target.value)}
             placeholder={t('newBill.invoiceNoPlaceholder')}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+            className={clsx(
+              'w-full rounded-xl border bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 sm:text-sm',
+              errors.billNumber
+                ? 'border-red-500 focus:ring-red-500/20'
+                : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+            )}
           />
+          {errors.billNumber && (
+            <p className="mt-1 text-[11px] font-medium text-red-600">
+              {errors.billNumber}
+            </p>
+          )}
         </div>
 
         {/* Bill Date */}
@@ -95,10 +149,21 @@ export default function BillHeaderForm({ billType, onBillTypeChange }) {
             <Calendar className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="date"
-              defaultValue={new Date().toISOString().slice(0, 10)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+              value={header.billDate}
+              onChange={(e) => handleField('billDate', e.target.value)}
+              className={clsx(
+                'w-full rounded-xl border bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 transition focus:bg-white focus:outline-none focus:ring-2 sm:text-sm',
+                errors.billDate
+                  ? 'border-red-500 focus:ring-red-500/20'
+                  : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+              )}
             />
           </div>
+          {errors.billDate && (
+            <p className="mt-1 text-[11px] font-medium text-red-600">
+              {errors.billDate}
+            </p>
+          )}
         </div>
       </div>
     </section>
