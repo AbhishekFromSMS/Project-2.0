@@ -1,6 +1,7 @@
 import {
   Building2,
   FileSpreadsheet,
+  Lock,
   Package,
   PlusCircle,
   Receipt,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { useSettings } from '../../context/SettingsContext';
 import { useTranslation } from '../../i18n/useTranslation';
 
 function cn(...inputs) {
@@ -24,11 +26,12 @@ export const NAV_ITEMS = [
   { id: 'categories', labelKey: 'nav.categories', icon: Tags },
   { id: 'sellers', labelKey: 'nav.sellers', icon: Users },
   { id: 'reports', labelKey: 'nav.reports', icon: FileSpreadsheet },
-  { id: 'settings', labelKey: 'nav.settings', icon: Settings },
+  { id: 'settings', labelKey: 'nav.settings', icon: Settings, ownerProtected: true },
 ];
 
 export default function Navigation({ activeTab, onTabChange }) {
   const { t } = useTranslation();
+  const { isOwner } = useSettings();
 
   return (
     <>
@@ -39,8 +42,9 @@ export default function Navigation({ activeTab, onTabChange }) {
       >
         <div className="mx-auto w-full max-w-[1440px] px-4 py-2 sm:px-6 lg:px-8">
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-            {NAV_ITEMS.map(({ id, labelKey, icon: Icon }) => {
+            {NAV_ITEMS.map(({ id, labelKey, icon: Icon, ownerProtected }) => {
               const isActive = activeTab === id;
+              const showLockHint = ownerProtected && !isOwner;
               return (
                 <button
                   key={id}
@@ -61,6 +65,14 @@ export default function Navigation({ activeTab, onTabChange }) {
                     )}
                   />
                   <span>{t(labelKey)}</span>
+                  {showLockHint && (
+                    <Lock
+                      className={cn(
+                        'h-3 w-3 shrink-0',
+                        isActive ? 'text-emerald-100' : 'text-slate-400'
+                      )}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -74,8 +86,9 @@ export default function Navigation({ activeTab, onTabChange }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <div className="no-scrollbar flex items-center gap-1 overflow-x-auto px-2 py-1.5">
-          {NAV_ITEMS.map(({ id, labelKey, icon: Icon }) => {
+          {NAV_ITEMS.map(({ id, labelKey, icon: Icon, ownerProtected }) => {
             const isActive = activeTab === id;
+            const showLockHint = ownerProtected && !isOwner;
             return (
               <button
                 key={id}
@@ -83,18 +96,23 @@ export default function Navigation({ activeTab, onTabChange }) {
                 onClick={() => onTabChange(id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition-colors',
+                  'relative flex min-w-[68px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition-colors',
                   isActive
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
                 )}
               >
-                <Icon
-                  className={cn(
-                    'h-4 w-4 shrink-0',
-                    isActive ? 'text-emerald-600' : 'text-slate-400'
+                <div className="relative">
+                  <Icon
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      isActive ? 'text-emerald-600' : 'text-slate-400'
+                    )}
+                  />
+                  {showLockHint && (
+                    <Lock className="absolute -right-2 -top-1 h-2.5 w-2.5 text-amber-500" />
                   )}
-                />
+                </div>
                 <span className="truncate">{t(labelKey)}</span>
               </button>
             );
