@@ -61,9 +61,9 @@ function renderPackInfo(item, canViewKhareedRate) {
 
     return (
       <div className="space-y-0.5">
-        {chainSummary && <div className="font-medium text-slate-700">{chainSummary}</div>}
+        {chainSummary && <div className="font-medium text-slate-700 dark:text-slate-200">{chainSummary}</div>}
         {(hasTotalBase || hasBaseCost) && (
-          <div className="text-[11px] text-slate-500 tabular-nums">
+          <div className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
             {hasTotalBase ? `${item.total_base_qty} ${baseUnit}`.trim() : ''}
             {hasTotalBase && hasBaseCost ? ' · ' : ''}
             {hasBaseCost ? `${formatINR(baseCost)}/${baseUnit}` : ''}
@@ -107,7 +107,7 @@ function AttachmentThumbnail({ blob, onClick, alt }) {
     <button
       type="button"
       onClick={onClick}
-      className="mb-3 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+      className="mb-3 block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950"
     >
       <img
         src={src}
@@ -293,7 +293,7 @@ export default function BillDetailModal({
                   onEditBill?.(bill);
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Edit3 className="h-4 w-4" />
               {tx('Edit Bill', 'बिल बदलें')}
@@ -314,15 +314,15 @@ export default function BillDetailModal({
         }
       >
         <div className="space-y-5">
-          <section className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-3">
+          <section className="grid gap-3 rounded-2xl bg-slate-50 p-4 dark:bg-slate-950/70 sm:grid-cols-3">
             <div>
               <p className="text-[10px] font-bold uppercase text-slate-400">
                 {tx('Supplier', 'सप्लायर')}
               </p>
-              <p className="font-bold text-slate-900">
+              <p className="font-bold text-slate-900 dark:text-slate-100">
                 {bill.seller_snapshot?.name || '—'}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {bill.seller_snapshot?.address}
               </p>
             </div>
@@ -330,7 +330,7 @@ export default function BillDetailModal({
               <p className="text-[10px] font-bold uppercase text-slate-400">
                 GSTIN
               </p>
-              <p className="font-mono text-sm">
+              <p className="font-mono text-sm text-slate-800 dark:text-slate-200">
                 {bill.seller_snapshot?.gstin || '—'}
               </p>
             </div>
@@ -338,22 +338,22 @@ export default function BillDetailModal({
               <p className="text-[10px] font-bold uppercase text-slate-400">
                 {tx('Final Amount', 'कुल रकम')}
               </p>
-              <p className="text-lg font-black tabular-nums text-emerald-700">
+              <p className="text-lg font-black tabular-nums text-emerald-700 dark:text-teal-300">
                 {canViewKhareedRate
                   ? formatINR(bill.total_amount ?? bill.totalAmount)
                   : '••••••'}
               </p>
               {canViewKhareedRate && Number(bill.discount) > 0 && (
-                <p className="text-[11px] text-slate-500 tabular-nums">
+                <p className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
                   {t('newBill.billDiscount')}: {formatINR(bill.discount)}
                 </p>
               )}
             </div>
           </section>
 
-          <section className="overflow-x-auto rounded-2xl border border-slate-200">
+          <section className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs">
-              <thead className="bg-slate-100 text-left text-slate-600">
+              <thead className="bg-slate-100 text-left text-slate-600 dark:bg-slate-950 dark:text-slate-400">
                 <tr>
                   <th className="px-3 py-2">{tx('Item', 'सामान')}</th>
                   <th className="px-3 py-2">{tx('Pack breakdown', 'पैक हिसाब')}</th>
@@ -373,8 +373,8 @@ export default function BillDetailModal({
                     item.line_total ?? item.total_amount ?? item.amount ?? 0;
 
                   return (
-                    <tr key={item.id} className="border-t border-slate-100">
-                      <td className="px-3 py-2 font-semibold text-slate-900">
+                    <tr key={item.id} className="border-t border-slate-100 text-slate-700 dark:border-slate-800 dark:text-slate-200">
+                      <td className="px-3 py-2 font-semibold text-slate-900 dark:text-slate-100">
                         <div>
                           {item.product_name_snapshot ||
                             item.product_snapshot?.name ||
@@ -387,7 +387,7 @@ export default function BillDetailModal({
                           </div>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-slate-500">
+                      <td className="px-3 py-2 text-slate-500 dark:text-slate-400">
                         {renderPackInfo(item, canViewKhareedRate)}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
@@ -407,15 +407,15 @@ export default function BillDetailModal({
           </section>
 
           <section>
-            <h3 className="mb-2 text-sm font-bold text-slate-900">
+            <h3 className="mb-2 text-sm font-bold text-slate-900 dark:text-slate-100">
               {tx('Tax breakdown', 'टैक्स का हिसाब')}
             </h3>
             {!isGstBill ? (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs font-medium text-amber-800">
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                 {t('newBill.nonGstZeroTax')}
               </div>
             ) : taxBreakdown.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
                 {tx('No GST tax lines (0%).', 'कोई GST टैक्स नहीं (0%)।')}
               </div>
             ) : (
@@ -423,9 +423,9 @@ export default function BillDetailModal({
                 {taxBreakdown.map((tax, index) => (
                   <div
                     key={`${tax.taxRate}-${index}`}
-                    className="rounded-xl border border-cyan-100 bg-cyan-50 p-3 text-xs"
+                    className="rounded-xl border border-cyan-100 bg-cyan-50 p-3 text-xs text-slate-700 dark:border-cyan-500/30 dark:bg-cyan-950/40 dark:text-slate-200"
                   >
-                    <p className="font-bold text-cyan-900">
+                    <p className="font-bold text-cyan-900 dark:text-cyan-300">
                       GST {tax.taxRate ?? 0}%
                     </p>
                     <p>
@@ -442,7 +442,7 @@ export default function BillDetailModal({
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 p-4">
+          <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 dark:bg-slate-950/40">
             <AttachmentThumbnail
               blob={attachment?.blob}
               onClick={() => setLightbox(true)}
@@ -450,10 +450,10 @@ export default function BillDetailModal({
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {tx('Bill photo / link', 'बिल फोटो / लिंक')}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {attachment
                     ? tx('Local photo attached', 'फोटो लगी हुई है')
                     : bill.photo_link
@@ -466,7 +466,7 @@ export default function BillDetailModal({
                   <button
                     type="button"
                     onClick={() => setLightbox(true)}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"
+                    className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {tx('View Photo', 'फोटो देखें')}
                   </button>

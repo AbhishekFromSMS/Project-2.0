@@ -33,6 +33,7 @@ export default function BillItemRow({
 
   const pickerRef = useRef(null);
   const popoverRef = useRef(null);
+  const breakdownTriggerRef = useRef(null);
 
   useEffect(() => {
     setSearchQuery(item.productName || '');
@@ -44,7 +45,11 @@ export default function BillItemRow({
       if (pickerRef.current && !pickerRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
       }
-      if (popoverRef.current && !popoverRef.current.contains(event.target)) {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(event.target) &&
+        !breakdownTriggerRef.current?.contains(event.target)
+      ) {
         setShowBreakdown(false);
       }
     };
@@ -255,6 +260,7 @@ export default function BillItemRow({
     Number(item.taxRate) !== Number(item.savedTaxRate ?? -1);
 
   return (
+    <>
     <tr
       className={clsx(
         'align-top transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-800/40',
@@ -262,9 +268,9 @@ export default function BillItemRow({
       )}
     >
       {/* Product Search & Metadata */}
-      <td className="px-4 py-3.5">
+      <td className="px-3.5 py-3.5">
         <div ref={pickerRef} className="relative">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <input
               type="text"
               value={searchQuery}
@@ -284,7 +290,7 @@ export default function BillItemRow({
               }}
               placeholder={t('newBill.productSearchPlaceholder')}
               className={clsx(
-                'w-full min-w-[200px] rounded-xl border bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900',
+                'w-full min-w-[165px] rounded-xl border bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-1 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900',
                 hasRowError && !item.productId
                   ? 'border-red-500 focus:ring-red-500'
                   : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-700'
@@ -403,21 +409,21 @@ export default function BillItemRow({
         )}
       </td>
 
-      {/* Quantity + Unit + [📦] Multi-Level Breakdown Popover */}
-      <td className="px-3 py-3.5">
-        <div ref={popoverRef} className="relative flex items-center gap-1.5">
+      {/* Quantity + Unit + [📦] Multi-Level Breakdown Drawer Trigger */}
+      <td className="px-2.5 py-3.5">
+        <div className="flex items-center gap-1">
           <input
             type="number"
             min="0.001"
             step="any"
             value={item.qty}
             onChange={(e) => onChange?.(item.rowId, { qty: e.target.value })}
-            className="w-16 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
+            className="w-14 rounded-lg border border-slate-300 bg-slate-50 px-1.5 py-1.5 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
           />
           <select
             value={item.unitSymbol}
             onChange={(e) => handlePurchaseUnitChange(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
+            className="rounded-lg border border-slate-300 bg-slate-50 px-1.5 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
           >
             {units.map((u) => (
               <option key={u.id} value={u.symbol}>
@@ -428,118 +434,27 @@ export default function BillItemRow({
 
           {enableQuantityBreakdown && (
             <button
+              ref={breakdownTriggerRef}
               type="button"
               onClick={() => setShowBreakdown((prev) => !prev)}
               title={t('newBill.qtyBreakdown')}
               aria-label={t('newBill.qtyBreakdown')}
+              aria-expanded={showBreakdown}
               className={clsx(
                 'rounded-lg border px-2 py-1.5 text-xs transition',
                 showBreakdown
-                  ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-teal-300'
+                  ? 'border-emerald-500 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500/20 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-teal-300'
                   : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               )}
             >
               <Package className="h-3.5 w-3.5" />
             </button>
           )}
-
-          {enableQuantityBreakdown && showBreakdown && (
-            <div className="absolute left-0 top-full z-30 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-3 text-[11px] shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/60">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="font-bold text-slate-800 dark:text-slate-100">
-                  {t('newBill.packBreakdownTitle')}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleAddPackLevel}
-                  className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-teal-300 dark:hover:bg-emerald-500/25"
-                >
-                  <Plus className="h-3 w-3" />
-                  <span>{t('newBill.addPackLevel')}</span>
-                </button>
-              </div>
-
-              <div className="space-y-1.5">
-                {(item.packChain || [{ unit: item.unitSymbol }]).map((lvl, idx, arr) => {
-                  const parentUnit = idx > 0 ? arr[idx - 1]?.unit : null;
-                  return (
-                    <div
-                      key={`${idx}-${lvl.unit}`}
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 dark:border-slate-800 dark:bg-slate-950/60"
-                    >
-                      {idx === 0 ? (
-                        <span className="font-semibold text-slate-700 dark:text-slate-200">
-                          1 {lvl.unit}
-                        </span>
-                      ) : (
-                        <>
-                          <span className="text-slate-500 dark:text-slate-400">
-                            1 {parentUnit} =
-                          </span>
-                          <input
-                            type="number"
-                            min="0.001"
-                            step="any"
-                            value={lvl.conversionRatio ?? 1}
-                            onChange={(e) =>
-                              handleUpdatePackLevel(idx, {
-                                conversionRatio: e.target.value,
-                              })
-                            }
-                            className="w-14 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-semibold tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                          />
-                          <select
-                            value={lvl.unit}
-                            onChange={(e) =>
-                              handleUpdatePackLevel(idx, { unit: e.target.value })
-                            }
-                            className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                          >
-                            {units.map((u) => (
-                              <option key={u.id} value={u.symbol}>
-                                {u.symbol}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => handleRemovePackLevel(idx)}
-                            aria-label={t('newBill.removePackLevel')}
-                            className="ml-auto rounded p-0.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {packBreakdownRows.length > 0 && (
-                <div className="mt-2.5 space-y-1 border-t border-slate-100 pt-2 dark:border-slate-800">
-                  {packBreakdownRows.map((row) => (
-                    <div
-                      key={row.unit}
-                      className="flex items-center justify-between tabular-nums"
-                    >
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {row.quantity} {row.unit}
-                      </span>
-                      <span className="font-bold text-emerald-700 dark:text-teal-300">
-                        {formatINR(row.costPerUnit)}/{row.unit}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </td>
 
       {/* Net Rate / Final Amount Mode */}
-      <td className="px-3 py-3.5">
+      <td className="px-2.5 py-3.5">
         <div className="flex flex-col gap-1.5">
           <div className="inline-flex w-fit rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[10px] dark:border-slate-700/80 dark:bg-slate-950/70">
             <button
@@ -587,7 +502,7 @@ export default function BillItemRow({
               );
             }}
             placeholder="0.00"
-            className="w-28 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
+            className="w-24 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
           />
 
           {item.inputMode === 'FINAL_AMOUNT' && (
@@ -707,8 +622,8 @@ export default function BillItemRow({
       </td>
 
       {/* Line Total & Remove */}
-      <td className="px-4 py-3.5 text-right">
-        <div className="flex items-center justify-end gap-2">
+      <td className="px-3.5 py-3.5 text-right">
+        <div className="flex items-center justify-end gap-1.5">
           <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">
             {formatINR(lineTotalValue)}
           </span>
@@ -724,5 +639,121 @@ export default function BillItemRow({
         </div>
       </td>
     </tr>
+
+    {enableQuantityBreakdown && showBreakdown && (
+      <tr className="bg-emerald-50/45 dark:bg-slate-950/80">
+        <td colSpan={5} className="px-4 py-3">
+          <div
+            ref={popoverRef}
+            className="rounded-2xl border border-emerald-200/80 bg-white p-4 text-xs shadow-sm dark:border-emerald-500/30 dark:bg-slate-900"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-emerald-600 dark:text-teal-300" />
+                <p className="font-bold text-slate-900 dark:text-slate-100">
+                  {t('newBill.packBreakdownTitle')}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddPackLevel}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-teal-300 dark:hover:bg-emerald-500/25"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t('newBill.addPackLevel')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBreakdown(false)}
+                  aria-label={t('common.cancel')}
+                  className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                {(item.packChain || [{ unit: item.unitSymbol }]).map((lvl, idx, arr) => {
+                  const parentUnit = idx > 0 ? arr[idx - 1]?.unit : null;
+                  return (
+                    <div
+                      key={`${idx}-${lvl.unit}`}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/70"
+                    >
+                      {idx === 0 ? (
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                          1 {lvl.unit}
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            1 {parentUnit} =
+                          </span>
+                          <input
+                            type="number"
+                            min="0.001"
+                            step="any"
+                            value={lvl.conversionRatio ?? 1}
+                            onChange={(e) =>
+                              handleUpdatePackLevel(idx, {
+                                conversionRatio: e.target.value,
+                              })
+                            }
+                            className="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                          />
+                          <select
+                            value={lvl.unit}
+                            onChange={(e) =>
+                              handleUpdatePackLevel(idx, { unit: e.target.value })
+                            }
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 font-medium text-slate-800 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                          >
+                            {units.map((u) => (
+                              <option key={u.id} value={u.symbol}>
+                                {u.symbol}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePackLevel(idx)}
+                            aria-label={t('newBill.removePackLevel')}
+                            className="ml-auto rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {packBreakdownRows.length > 0 && (
+                <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+                  {packBreakdownRows.map((row) => (
+                    <div
+                      key={row.unit}
+                      className="flex items-center justify-between border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0 tabular-nums dark:border-slate-800/80"
+                    >
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        {row.quantity} {row.unit}
+                      </span>
+                      <span className="font-bold text-emerald-700 dark:text-teal-300">
+                        {formatINR(row.costPerUnit)}/{row.unit}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </td>
+      </tr>
+    )}
+    </>
   );
 }

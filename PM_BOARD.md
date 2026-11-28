@@ -63,7 +63,7 @@
 | **UI Redesign + Dark Mode + Shop Identity + Optional Cash Bill No + Clean Sync Pill** | Update shop name to `"ShyamBihari General Store"` / `"Lohta, Varanasi, UP"`, full Light/Dark mode (`darkMode: 'class'`), sleek desktop left sidebar rail + glassmorphic header + modern elevated card UI, honest Local Ready pill (no fake `25 Pending`), optional Invoice No in `NON_GST` mode | **Antigravity** | `DONE` |
 | **Clean Sellers Seed + Test Fixtures + PDF Width Fix + Dark Mode/Sleek Polish on Codex Views** | Remove 12 demo sellers from `seedSellers.js` (keep only Cash default; move demo sellers to test fixtures), update `seedService.js` (`ShyamBihari General Store`, `Lohta, Varanasi, UP`, `theme: 'light'`), update `exportPdfService.js`, polish Dark Mode & sleek cards across `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `DONE` |
 
-### Phase 1 WebApp Status: `COMPLETE (SPRINT 6 POLISHED) — READY FOR LIVE REVIEW`
+### Phase 1 WebApp Status: `COMPLETE (SPRINT 6.1 DARK MODE & PACK DRAWER POLISHED) — READY FOR LIVE REVIEW`
 
 ### Phase 2 — Native Android APK & Cloud Sync (After WebApp Sign-off)
 - `TKT-020` Native Android APK (`android/`)

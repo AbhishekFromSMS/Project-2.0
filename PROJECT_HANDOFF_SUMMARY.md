@@ -72,7 +72,9 @@
 - **`npm test` (`vitest run`):** **6 test files, 25/25 tests passed** (`registerAndSearch`, `domainServices`, `backupAndExcel`, `servicePipeline`, `unitPackChainGuards`, `pinAuthService`).
 - **`npm run build` (`vite build`):** **Passed** cleanly (`dist/` generated in `6.62s`).
 - **i18n Key Parity (`en.js` vs `hi.js`):** **476 keys** matched (`0` missing).
-- **Known Minor Polish Item (Non-Blocking):** `jspdf-autotable` still logged `Of the table content, 53 units width could not fit page` in `servicePipeline.test.js` stdout; check exported PDF layout during live review if any right-edge column needs trimming.
+- **Sprint 6.1 Polish (Live Review Fixes):**
+  - Fixed remaining missing Dark Mode styles (`BillsListView` month/All Months controls, `ReportsView` header/filter card, `OmniSearch`, `BillDetailModal`, `SellerDetailModal`, `SellerFormModal`) — audited zero missing `dark:` surfaces across views.
+  - Expanded `BillItemsTable` (`min-h-[420px]`, `lg:overflow-visible`) and converted `[📦] Multi-Level Pack Breakdown` in `BillItemRow` to an unclipped inline expandable drawer row so no scrolling is needed inside the box.
 
 ---
 

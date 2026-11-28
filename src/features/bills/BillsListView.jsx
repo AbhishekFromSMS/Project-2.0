@@ -102,7 +102,7 @@ export default function BillsListView({ onNavigateNewBill, onEditBill }) {
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
                 aria-label={t('bills.monthFilter')}
-                className="w-44 rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:bg-white focus:outline-none"
+                className="w-44 rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
               />
             </label>
             <button
@@ -114,8 +114,8 @@ export default function BillsListView({ onNavigateNewBill, onEditBill }) {
               }
               className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
                 month === ''
-                  ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
               {t('bills.allMonths')}

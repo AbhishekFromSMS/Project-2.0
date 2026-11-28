@@ -86,58 +86,60 @@ export default function BillItemsTable({
 
   return (
     <>
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-teal-300">
-              <ListOrdered className="h-4 w-4" />
+      <section className="flex min-h-[420px] flex-col justify-between rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-teal-300">
+                <ListOrdered className="h-4 w-4" />
+              </div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                {t('newBill.itemsCardTitle')}
+              </h3>
             </div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              {t('newBill.itemsCardTitle')}
-            </h3>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              {t('newBill.itemsCountBadge', { count: items.length })}
+            </span>
           </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            {t('newBill.itemsCountBadge', { count: items.length })}
-          </span>
+
+          <div className="overflow-x-auto lg:overflow-visible">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+                <tr>
+                  <th className="px-3.5 py-3">{t('newBill.productCol')}</th>
+                  <th className="px-2.5 py-3">{t('newBill.qtyCol')}</th>
+                  <th className="px-2.5 py-3">{t('newBill.rateCol')}</th>
+                  <th className="px-2.5 py-3">{t('newBill.gstCol')}</th>
+                  <th className="px-3.5 py-3 text-right">{t('newBill.totalCol')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {items.map((item) => (
+                  <BillItemRow
+                    key={item.rowId}
+                    item={item}
+                    billType={billType}
+                    calculatedItem={calcByRowId.get(item.rowId) || null}
+                    products={products}
+                    units={units}
+                    activeTaxSlabs={activeTaxSlabs}
+                    allTaxSlabs={allTaxSlabs}
+                    enableQuantityBreakdown={enableQuantityBreakdown}
+                    canViewKhareedRate={canViewKhareedRate}
+                    hasRowError={invalidRowIds.has(item.rowId)}
+                    canRemove={items.length > 1}
+                    onChange={onItemChange}
+                    onRemove={onRemoveItem}
+                    onOpenQuickProduct={handleOpenQuickProduct}
+                    onAssignProductGst={handleAssignProductGst}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-              <tr>
-                <th className="px-4 py-3">{t('newBill.productCol')}</th>
-                <th className="px-3 py-3">{t('newBill.qtyCol')}</th>
-                <th className="px-3 py-3">{t('newBill.rateCol')}</th>
-                <th className="px-3 py-3">{t('newBill.gstCol')}</th>
-                <th className="px-4 py-3 text-right">{t('newBill.totalCol')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-              {items.map((item) => (
-                <BillItemRow
-                  key={item.rowId}
-                  item={item}
-                  billType={billType}
-                  calculatedItem={calcByRowId.get(item.rowId) || null}
-                  products={products}
-                  units={units}
-                  activeTaxSlabs={activeTaxSlabs}
-                  allTaxSlabs={allTaxSlabs}
-                  enableQuantityBreakdown={enableQuantityBreakdown}
-                  canViewKhareedRate={canViewKhareedRate}
-                  hasRowError={invalidRowIds.has(item.rowId)}
-                  canRemove={items.length > 1}
-                  onChange={onItemChange}
-                  onRemove={onRemoveItem}
-                  onOpenQuickProduct={handleOpenQuickProduct}
-                  onAssignProductGst={handleAssignProductGst}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="border-t border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="rounded-b-2xl border-t border-slate-100 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40">
           <button
             type="button"
             onClick={onAddItem}
