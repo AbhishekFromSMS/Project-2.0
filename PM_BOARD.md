@@ -45,16 +45,17 @@
 | **TKT-004 + TKT-018 + TKT-019 + TKT-024 (Wiring)** | `SettingsContext`, `AppDataContext`, `useNetworkSync`, `useUnits`, `UnitsManager`, `SettingsView`, Role Header/App Wiring | **Antigravity** | `DONE` |
 | **TKT-015 (Service) + TKT-016 + TKT-017 (Service) + Search/Tests** | `registerService.js`, `exportExcelService.js`, `exportPdfService.js`, `backupService.js`, `searchService.js`, `src/services/__tests__/*` | **Codex** | `DONE` |
 
-### Sprint 4 — Core Workflows & Feature Screens (Active Parallel Split)
+### Sprint 4 — Core Workflows & Feature Screens (Completed & Merged to `main`)
+| Ticket | Title | Assigned To | Status |
+| :--- | :--- | :--- | :--- |
+| **TKT-006 + TKT-007 (UI) + TKT-008 + TKT-009 + TKT-013 + TKT-027** | Hooks (`useSellers`, `useProducts`, `useBills`, `useCatalogs`), full `NewBillView`, `ProductsView`, `CompaniesView`, `CategoriesView`, `en.js`/`hi.js` | **Antigravity** | `DONE` |
+| **TKT-011 + TKT-012 + TKT-014 + TKT-015/016 (UI) + TKT-017 (UI)** | `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `DONE` |
+
+### Sprint 5 — Final WebApp Integration, Schema Alignment & QA Tests (Active Parallel Split)
 | Ticket | Title | Assigned To | Owned Files / Folders | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TKT-006 + TKT-007 (UI) + TKT-008 + TKT-009 + TKT-013 + TKT-027** | Hooks (`useSellers`, `useProducts`, `useBills`, `useCatalogs`), full `NewBillView`, `ProductsView`, `CompaniesView`, `CategoriesView`, `en.js`/`hi.js` | **Antigravity** | `src/hooks/useSellers.js`, `src/hooks/useProducts.js`, `src/hooks/useBills.js`, `src/hooks/useCatalogs.js`, `src/features/billing/*`, `src/features/products/*`, `src/features/companies/*`, `src/features/categories/*`, `src/i18n/en.js`, `src/i18n/hi.js` | `READY TO START` |
-| **TKT-011 + TKT-012 + TKT-014 + TKT-015/016 (UI) + TKT-017 (UI)** | `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `src/features/bills/*`, `src/features/sellers/*`, `src/features/reports/*`, `src/features/settings/BackupRestoreCard.jsx`, `src/components/common/OmniSearch.jsx` | `READY TO START` |
-
-### Sprint 5 — Final WebApp Integration, Cross-Page Wiring & E2E Polish
-| Ticket | Title | Dependencies | Target Lane | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **WebApp Integration + TKT-022 (E2E) + TKT-028 Sweep** | Wire `BackupRestoreCard` into `SettingsView`, wire `OmniSearch` & `BillsListView` Edit Bill navigation in `App.jsx`, unify i18n, full QA | Sprint 4 | Both / PM | `QUEUED` |
+| **WebApp Cross-Page Wiring & Field Alignment** | Mount `BackupRestoreCard` in `SettingsView`, wire `Edit Bill` & `OmniSearch` navigation in `App.jsx`/`Header.jsx`, align `BillsListView`/`BillDetailModal`/`BillRow` fields with `useBills.js` | **Antigravity** | `src/App.jsx`, `src/components/common/Header.jsx`, `src/features/settings/SettingsView.jsx`, `src/features/bills/*`, `src/features/billing/NewBillView.jsx`, `src/features/products/ProductsView.jsx`, `src/features/sellers/SellersView.jsx`, `src/i18n/*` | `READY TO START` |
+| **TKT-022 (Expanded Service & Auth QA Tests)** | Expand Vitest suite covering GST/FinalAmount/Register/PDF/Excel roundtrips, multi-level pack chains, alias ranking, and `pinAuthService` | **Codex** | `src/services/__tests__/*.test.js` | `READY TO START` |
 | **TKT-007** | Bill Photo Compression (`imageService.js`) & `BillAttachmentWidget` | TKT-002, TKT-004 | Codex / Antigravity | `QUEUED` |
 | **TKT-006** | `BillHeaderForm` & `QuickSellerModal` | TKT-003, TKT-004 | Antigravity | `QUEUED` |
 | **TKT-008** | Product Autocomplete, Aliases, `QuickProductModal`, `[📦]` Multi-Level Breakdown | TKT-004, TKT-005 | Antigravity | `QUEUED` |
