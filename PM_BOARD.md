@@ -39,17 +39,22 @@
 | **TKT-002 + TKT-003 (Service) + TKT-007 (Service)** | Dexie IndexedDB (`ShopTrackerDB`), `storageService.js`, `seedService.js`, `imageService.js` | **Codex** | `DONE` |
 | **TKT-010 + UI Primitives + TKT-024 (PIN Gate)** | `Modal`, `ConfirmDialog`, `Toast`, `ImageLightbox` + `zoomMath.js`, `pinAuthService.js`, `PinLockScreen`, `PinGateModal`, `src/i18n/*` | **Antigravity** | `DONE` |
 
-### Sprint 3 — Live App Hydration, Auth/Settings Wiring, Exporters, Backup & Search (Active Parallel Split)
+### Sprint 3 — Live App Hydration, Auth/Settings Wiring, Exporters, Backup & Search (Completed & Merged to `main`)
+| Ticket | Title | Assigned To | Status |
+| :--- | :--- | :--- | :--- |
+| **TKT-004 + TKT-018 + TKT-019 + TKT-024 (Wiring)** | `SettingsContext`, `AppDataContext`, `useNetworkSync`, `useUnits`, `UnitsManager`, `SettingsView`, Role Header/App Wiring | **Antigravity** | `DONE` |
+| **TKT-015 (Service) + TKT-016 + TKT-017 (Service) + Search/Tests** | `registerService.js`, `exportExcelService.js`, `exportPdfService.js`, `backupService.js`, `searchService.js`, `src/services/__tests__/*` | **Codex** | `DONE` |
+
+### Sprint 4 — Core Workflows & Feature Screens (Active Parallel Split)
 | Ticket | Title | Assigned To | Owned Files / Folders | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TKT-004 + TKT-018 + TKT-019 + TKT-024 (Wiring)** | `SettingsContext`, `AppDataContext`, `useNetworkSync`, `useUnits`, `UnitsManager`, `SettingsView`, Role Header/App Wiring | **Antigravity** | `src/context/*`, `src/hooks/useNetworkSync.js`, `src/hooks/useUnits.js`, `src/App.jsx`, `src/main.jsx`, `src/components/common/Header.jsx`, `src/components/common/Navigation.jsx`, `src/features/settings/*`, `src/i18n/*` | `READY TO START` |
-| **TKT-015 (Service) + TKT-016 + TKT-017 (Service) + Search/Tests** | `registerService.js`, `exportExcelService.js`, `exportPdfService.js`, `backupService.js`, `searchService.js`, `src/services/__tests__/*` | **Codex** | `src/services/registerService.js`, `src/services/exportExcelService.js`, `src/services/exportPdfService.js`, `src/services/backupService.js`, `src/services/searchService.js`, `src/services/__tests__/*` | `READY TO START` |
+| **TKT-006 + TKT-007 (UI) + TKT-008 + TKT-009 + TKT-013 + TKT-027** | Hooks (`useSellers`, `useProducts`, `useBills`, `useCatalogs`), full `NewBillView`, `ProductsView`, `CompaniesView`, `CategoriesView`, `en.js`/`hi.js` | **Antigravity** | `src/hooks/useSellers.js`, `src/hooks/useProducts.js`, `src/hooks/useBills.js`, `src/hooks/useCatalogs.js`, `src/features/billing/*`, `src/features/products/*`, `src/features/companies/*`, `src/features/categories/*`, `src/i18n/en.js`, `src/i18n/hi.js` | `READY TO START` |
+| **TKT-011 + TKT-012 + TKT-014 + TKT-015/016 (UI) + TKT-017 (UI)** | `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `src/features/bills/*`, `src/features/sellers/*`, `src/features/reports/*`, `src/features/settings/BackupRestoreCard.jsx`, `src/components/common/OmniSearch.jsx` | `READY TO START` |
 
-### Upcoming WebApp Backlog
+### Sprint 5 — Final WebApp Integration, Cross-Page Wiring & E2E Polish
 | Ticket | Title | Dependencies | Target Lane | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TKT-006 + TKT-007 (UI) + TKT-008 + TKT-009** | Full `NewBillView` (`useSellers`, `useProducts`, `useBills`, Quick Modals, Multi-level `[📦]`, Photo Attachment, Save) | Sprint 3 | Antigravity | `QUEUED` |
-| **TKT-011 + TKT-012 + TKT-013 + TKT-014 + TKT-015 (UI) + TKT-027** | `BillsListView`, `OmniSearch`, `ProductsView`, `SellersView`, `CompaniesView`, `CategoriesView`, `ReportsView` + `BackupRestoreCard` | Sprint 3 | Codex / Antigravity | `QUEUED` |
+| **WebApp Integration + TKT-022 (E2E) + TKT-028 Sweep** | Wire `BackupRestoreCard` into `SettingsView`, wire `OmniSearch` & `BillsListView` Edit Bill navigation in `App.jsx`, unify i18n, full QA | Sprint 4 | Both / PM | `QUEUED` |
 | **TKT-007** | Bill Photo Compression (`imageService.js`) & `BillAttachmentWidget` | TKT-002, TKT-004 | Codex / Antigravity | `QUEUED` |
 | **TKT-006** | `BillHeaderForm` & `QuickSellerModal` | TKT-003, TKT-004 | Antigravity | `QUEUED` |
 | **TKT-008** | Product Autocomplete, Aliases, `QuickProductModal`, `[📦]` Multi-Level Breakdown | TKT-004, TKT-005 | Antigravity | `QUEUED` |
