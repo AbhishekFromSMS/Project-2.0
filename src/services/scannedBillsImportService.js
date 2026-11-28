@@ -240,13 +240,14 @@ export async function importScannedBills(fileOrPayload) {
         const scannedAmount = Number(rawTotals.total_amount ?? rawTotals.total);
         const hasScannedTotals = Number.isFinite(scannedTaxable) && Number.isFinite(scannedTax)
           && Number.isFinite(scannedAmount);
-        const totals = rawBill.amount_source === 'CALCULATED' || !hasScannedTotals
+        const selectedSource = rawBill.amount_source === 'CALCULATED' ? 'CALCULATED' : (rawBill.amount_source === 'SCANNED_TAXABLE' ? 'SCANNED_TAXABLE' : 'SCANNED_TOTAL');
+        const totals = selectedSource === 'CALCULATED' || !hasScannedTotals
           ? calculatedTotals
           : {
               ...calculatedTotals,
               totalTaxable: scannedTaxable,
               totalTax: scannedTax,
-              totalAmount: scannedAmount,
+              totalAmount: selectedSource === 'SCANNED_TAXABLE' ? Number((scannedTaxable + scannedTax).toFixed(2)) : scannedAmount,
               discount,
             };
 
@@ -271,7 +272,7 @@ export async function importScannedBills(fileOrPayload) {
           has_photo: false,
           photo_attachment_id: null,
           photo_link: null,
-          scanned_totals: rawBill.totals ?? null,
+          scanned_totals: rawBill.scanned_totals || rawBill.totals || null,
           notes: 'Imported from scanned JSON',
           version: 1,
           created_at: now,
