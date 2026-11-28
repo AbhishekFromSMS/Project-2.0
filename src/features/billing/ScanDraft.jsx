@@ -115,7 +115,7 @@ export default function ScanDraft({onClose,onSaved}) {
       </div></section>
       <div className="folio-section"><h3>{say('Line items','आइटम')}</h3><span>{bill.items.length}</span></div>
       {bill.items.map((row,i)=><details key={row.draftKey} className="folio-line" open={undefined}><summary>
-        <span className="line-no">{String(i+1).padStart(2,'0')}</span><span><b>{row.name||say('New item','नया आइटम')}</b><small>{row.qty} {row.unit_symbol} · GST {row.tax_rate}% {row.needs_review&&' · ⚑ '+say('Check','जाँचें')}</small></span><strong>{formatINR(amountSource === 'CALCULATED' ? (calculatedTotals?.calculatedItems?.[i]?.lineTotal || 0) : (Number(row.net_amount ?? row.entered_amount)||0) * (bill.bill_type === 'GST' ? 1 + (Number(row.tax_rate)||0)/100 : 1))}</strong><ChevronDown size={16}/></summary>
+        <span className="line-no">{String(i+1).padStart(2,'0')}</span><span><b>{row.name||say('New item','नया आइटम')}</b><small>{row.qty} {row.unit_symbol} · GST {row.tax_rate}% {row.needs_review&&' · ⚑ '+say('Check','जाँचें')}</small></span><strong>{formatINR(amountSource === 'CALCULATED' ? (calculatedTotals?.calculatedItems?.[i]?.lineTotal || 0) : (Number(row.net_amount ?? row.entered_amount)||0))}</strong><ChevronDown size={16}/></summary>
         <div className="folio-grid">{row.needs_review&&row.note&&<p className="folio-warning wide">{row.note}</p>}
         <Field wide label={say('Product name','सामान का नाम')} required value={row.name} change={v=>linePatch(i,'name',v)}/>
         <Field wide label={say('Aliases (comma separated)','दूसरे नाम (कॉमा से अलग)')} value={row.aliases.join(', ')} change={v=>linePatch(i,'aliases',v.split(',').map(a=>a.trimStart()))}/>
