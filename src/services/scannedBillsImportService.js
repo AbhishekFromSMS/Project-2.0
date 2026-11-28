@@ -74,7 +74,8 @@ export async function importScannedBills(fileOrPayload) {
     async () => {
       const now = new Date().toISOString();
       const activeSellers = await db.sellers.filter((s) => s.is_deleted !== true).toArray();
-      const activeProducts = await db.products.filter((p) => p.is_deleted !== true).toArray();
+      const allProducts = await db.products.toArray();
+      const activeProducts = allProducts.filter((product) => product.is_deleted !== true);
       const activeBills = await db.purchase_bills.filter((b) => b.is_deleted !== true).toArray();
 
       const cashDefault = activeSellers.find((s) => s.is_cash_default) || activeSellers[0] || null;
@@ -176,7 +177,7 @@ export async function importScannedBills(fileOrPayload) {
 
             product = {
               id: generateUuid(),
-              product_id: generateNextProductId(activeProducts),
+              product_id: generateNextProductId(allProducts),
               name: itemName,
               aliases: rawAliases,
               sku_barcode: '',
@@ -198,6 +199,7 @@ export async function importScannedBills(fileOrPayload) {
               is_deleted: false,
             };
             await db.products.add(product);
+            allProducts.push(product);
             activeProducts.push(product);
             createdProducts += 1;
           }
