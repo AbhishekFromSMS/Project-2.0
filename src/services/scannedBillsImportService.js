@@ -154,9 +154,18 @@ export async function importScannedBills(fileOrPayload) {
           const baseUnit = normalizeUnit(rawItem.base_unit || unitSymbol);
           const taxRate = billType === 'GST' ? Math.max(0, Number(rawItem.tax_rate) || 0) : 0;
           const mrp = Math.max(0, Number(rawItem.mrp) || 0);
-          const inputMode = rawItem.input_mode === 'FINAL_AMOUNT' ? 'FINAL_AMOUNT' : 'NET_RATE';
+          const amountSource = rawBill.amount_source === 'CALCULATED' ? 'CALCULATED' : 'SCANNED';
+          const inputMode = amountSource === 'SCANNED'
+            ? 'FINAL_AMOUNT'
+            : (rawItem.input_mode === 'FINAL_AMOUNT' ? 'FINAL_AMOUNT' : 'NET_RATE');
           const netRate = Math.max(0, Number(rawItem.net_rate) || 0);
-          const enteredAmount = Math.max(0, Number(rawItem.entered_amount ?? netRate * qty));
+          const rate = Number(rawItem.rate ?? rawItem.list_rate ?? rawItem.gross_rate);
+          const dealPercent = Math.max(0, Number(rawItem.deal_percent ?? rawItem.deal) || 0);
+          const lineDiscountPercent = Math.max(0, Number(rawItem.discount_percent ?? rawItem.disc_percent ?? rawItem.disc) || 0);
+          const formulaAmount = Number.isFinite(rate) && rate > 0
+            ? qty * rate * (1 - dealPercent / 100) * (1 - lineDiscountPercent / 100)
+            : Number(rawItem.net_amount ?? rawItem.entered_amount ?? netRate * qty);
+          const enteredAmount = Math.max(0, amountSource === 'SCANNED' ? formulaAmount : Number(rawItem.entered_amount ?? netRate * qty));
           const gstIncluded = Boolean(rawItem.gst_included);
           const rawAliases = Array.isArray(rawItem.aliases)
             ? rawItem.aliases.map((a) => String(a ?? '').trim()).filter(Boolean)
@@ -220,11 +229,26 @@ export async function importScannedBills(fileOrPayload) {
           });
         }
 
-        const totals = calculateBillTotals({
+        const calculatedTotals = calculateBillTotals({
           items: taxInputs,
-          discount,
+          discount: rawBill.amount_source === 'CALCULATED' ? discount : 0,
           billType,
         });
+        const rawTotals = rawBill.scanned_totals || rawBill.totals || {};
+        const scannedTaxable = Number(rawTotals.total_taxable ?? rawTotals.taxable);
+        const scannedTax = Number(rawTotals.total_tax ?? rawTotals.tax);
+        const scannedAmount = Number(rawTotals.total_amount ?? rawTotals.total);
+        const hasScannedTotals = Number.isFinite(scannedTaxable) && Number.isFinite(scannedTax)
+          && Number.isFinite(scannedAmount);
+        const totals = rawBill.amount_source === 'CALCULATED' || !hasScannedTotals
+          ? calculatedTotals
+          : {
+              ...calculatedTotals,
+              totalTaxable: scannedTaxable,
+              totalTax: scannedTax,
+              totalAmount: scannedAmount,
+              discount,
+            };
 
         const billId = generateUuid();
         const billRecord = {
@@ -239,7 +263,7 @@ export async function importScannedBills(fileOrPayload) {
             address: sellerIn.address ?? seller.address ?? '',
             gstin: sellerIn.gstin ?? seller.gstin ?? '',
           },
-          discount: totals.discount,
+          discount: rawBill.amount_source === 'CALCULATED' ? totals.discount : discount,
           tax_breakdown: totals.taxBreakdown,
           total_taxable: totals.totalTaxable,
           total_tax: totals.totalTax,
