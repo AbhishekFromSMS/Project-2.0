@@ -27,19 +27,22 @@
 
 ## 3. Ticket Status Board
 
-### Sprint 1 — Foundation (Active Parallel Split, Zero File Overlap)
+### Sprint 1 — Foundation (Completed & Merged to `main`)
+| Ticket | Title | Assigned To | Status |
+| :--- | :--- | :--- | :--- |
+| **TKT-001 + TKT-028 (Base)** | Project Bootstrap, Modern Card-Style App Shell, Navigation & `src/i18n/` (`en` / `hi`) | **Antigravity** | `DONE` |
+| **TKT-005 + TKT-003 (Data)** | Pure Domain Services (Paise GST Math, Multi-Level Pack Breakdown, `PRD-XXXX` IDs), Seed Data & Utils | **Codex** | `DONE` |
+
+### Sprint 2 — Database, Media Compression, UI Primitives, Lightbox & PIN Auth (Active Parallel Split)
 | Ticket | Title | Assigned To | Owned Files / Folders | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TKT-001 + TKT-028 (Base)** | Project Bootstrap, Modern Card-Style App Shell, Navigation & `src/i18n/` (`en` / `hi`) | **Antigravity** | `package.json`, `index.html`, `vite.config.js`, `tailwind.config.js`, `postcss.config.js`, `src/main.jsx`, `src/index.css`, `src/App.jsx`, `src/i18n/*`, `src/components/common/*`, placeholder `src/features/*` | `READY TO START` |
-| **TKT-005 + TKT-003 (Data)** | Pure Domain Services (Paise GST Math, Multi-Level Pack Breakdown, `PRD-XXXX` IDs), Seed Data & Utils | **Codex** | `src/services/taxService.js`, `src/services/unitService.js`, `src/services/idService.js`, `src/data/seedSellers.js`, `src/data/seedUnits.js`, `src/utils/formatters.js`, `src/utils/validators.js` | `READY TO START` |
+| **TKT-002 + TKT-003 (Service) + TKT-007 (Service)** | Dexie IndexedDB (`ShopTrackerDB`), `storageService.js`, `seedService.js`, `imageService.js` | **Codex** | `package.json`, `package-lock.json`, `src/services/db.js`, `src/services/storageService.js`, `src/services/seedService.js`, `src/services/imageService.js` | `READY TO START` |
+| **TKT-010 + UI Primitives + TKT-024 (PIN Gate)** | `Modal`, `ConfirmDialog`, `Toast`, `ImageLightbox` + `zoomMath.js`, `pinAuthService.js`, `PinLockScreen`, `PinGateModal`, `src/i18n/*` | **Antigravity** | `src/components/ui/*`, `src/components/auth/*`, `src/utils/zoomMath.js`, `src/services/pinAuthService.js`, `src/i18n/*` | `READY TO START` |
 
 ### Upcoming WebApp Backlog
 | Ticket | Title | Dependencies | Target Lane | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TKT-002** | Dexie IndexedDB Storage Engine (`db.js`, `storageService.js`) | Sprint 1 | Codex | `QUEUED` |
-| **TKT-003 (Service)** | Idempotent `seedService.js` | TKT-002 | Codex | `QUEUED` |
-| **TKT-004** | Settings Store (`SettingsContext`), `AppDataContext`, `useNetworkSync`, Splash/Header hydration | TKT-001, TKT-002 | Antigravity | `QUEUED` |
-| **TKT-024** | First-Run Login/Owner PIN Gate & Staff Restrictions | TKT-004 | Antigravity | `QUEUED` |
+| **TKT-004** | Settings Store (`SettingsContext`), `AppDataContext`, `useNetworkSync`, Splash/Header hydration & wire PIN Gate | Sprint 2 | Antigravity | `QUEUED` |
 | **TKT-007** | Bill Photo Compression (`imageService.js`) & `BillAttachmentWidget` | TKT-002, TKT-004 | Codex / Antigravity | `QUEUED` |
 | **TKT-006** | `BillHeaderForm` & `QuickSellerModal` | TKT-003, TKT-004 | Antigravity | `QUEUED` |
 | **TKT-008** | Product Autocomplete, Aliases, `QuickProductModal`, `[📦]` Multi-Level Breakdown | TKT-004, TKT-005 | Antigravity | `QUEUED` |
