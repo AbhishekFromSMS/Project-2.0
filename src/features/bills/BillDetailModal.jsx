@@ -205,6 +205,7 @@ export default function BillDetailModal({
           await db.purchase_bills.update(bill.id, {
             photo_attachment_id: record.id,
             has_photo: true,
+            ...(bill.import_session_id ? {photo_status:'attached',verification_status:'complete'} : {}),
             updated_at: now,
             synced: false,
           });
@@ -443,6 +444,7 @@ export default function BillDetailModal({
           </section>
 
           <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+            {bill.photo_status === 'missing' && !attachment && <p className="folio-warning" role="status">Missing Photo · Verification incomplete</p>}
             <AttachmentThumbnail
               blob={attachment?.blob}
               onClick={() => setLightbox(true)}

@@ -60,13 +60,89 @@ export function validateScannedBillsPayload(parsedOrText) {
   return payload;
 }
 
-export async function importScannedBills(fileOrPayload) {
+const clean = value => norm(value).normalize('NFKC').replace(/\s+/g, ' ');
+const stable = value => Array.isArray(value) ? value.map(stable) :
+  value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
+export function normalizedBillKey(bill) {
+  const totals = bill.totals || {};
+  const rows = bill.items.map(row => JSON.stringify([
+    clean(row.name), Number(row.qty), Number(row.rate ?? row.net_rate), Number(row.net_amount ?? row.entered_amount),
+    Number(row.tax_rate), Number(row.deal_percent ?? row.deal ?? 0), Number(row.discount_percent ?? row.disc ?? 0),
+    clean(row.unit_symbol), Number(row.conversion_ratio ?? 1), Boolean(row.gst_included)
+  ])).sort();
+  return JSON.stringify([clean(bill.seller?.gstin), clean(bill.seller?.name), clean(bill.bill_number),
+    normalizeIsoDate(bill.bill_date), Number(totals.total_amount ?? totals.total), Number(bill.discount ?? 0), rows]);
+}
+async function digest(value) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,'0')).join('');
+}
+export function findImportDuplicate(bill, records, sellers, fingerprint) {
+  const seller = bill.seller || {};
+  return records.find(record => {
+    if (fingerprint && [record.normalized_fingerprint, record.edited_fingerprint].includes(fingerprint)) return true;
+    const existing = record.seller_snapshot || sellers.find(s => s.id === record.seller_id) || {};
+    const sameSeller = seller.gstin && existing.gstin ? clean(seller.gstin) === clean(existing.gstin) :
+      Boolean(clean(seller.name)) && clean(seller.name) === clean(existing.name);
+    if (!sameSeller || normalizeIsoDate(bill.bill_date) !== record.bill_date) return false;
+    const number = clean(bill.bill_number), savedNumber = clean(record.bill_number);
+    if (number && savedNumber) return number === savedNumber;
+    const total = bill.totals?.total_amount ?? bill.totals?.total;
+    return total != null && Math.abs(Number(total) - Number(record.total_amount)) <= 0.02;
+  });
+}
+export const fingerprintImportBill = bill => digest(normalizedBillKey(bill));
+export async function checkImportDuplicate(bill, records, sellers) {
+  return findImportDuplicate(bill, records, sellers, await digest(normalizedBillKey(bill)));
+}
+const productKey = value => clean(value).replace(/(\d)\s+(kg|mg|g|ml|l)\b/g, '$1$2').replace(/[^\p{L}\p{N}.]+/gu,' ').trim();
+export function matchImportProduct(row, products, seller) {
+  const key = productKey(row.name);
+  if (!key) return null;
+  const tokens = new Set(key.split(' '));
+  const size = name => productKey(name).match(/\d+(?:\.\d+)?(?:kg|mg|g|ml|l)\b/g)?.join(',') || '';
+  const candidates = products.map(product => {
+    const name = productKey(product.name);
+    const scoped = (product.seller_aliases || []).filter(a => a.seller_key === clean(seller?.gstin || seller?.name)).map(a=>a.name);
+    const names = [product.name, ...(product.aliases || []), ...scoped].map(productKey);
+    const barcode = clean(row.barcode ?? row.sku_barcode);
+    const knownBarcode = clean(product.sku_barcode);
+    const exact = names.includes(key) || (row.aliases || []).some(a => productKey(a) && names.includes(productKey(a)));
+    const overlap = name.split(' ').filter(t => tokens.has(t)).length / Math.max(tokens.size, name.split(' ').length);
+    const hard = ['brand','variant','flavour','pack_size','weight','volume'].some(k => row[k] && product[k] && clean(row[k]) !== clean(product[k])) ||
+      (size(row.name) && size(product.name) && size(row.name) !== size(product.name)) ||
+      (row.unit_symbol && product.unit && clean(row.unit_symbol) !== clean(product.unit)) ||
+      (row.base_unit && product.base_unit && clean(row.base_unit) !== clean(product.base_unit)) ||
+      (row.conversion_ratio && product.conversion_ratio && Number(row.conversion_ratio) !== Number(product.conversion_ratio)) ||
+      (row.mrp > 0 && product.mrp > 0 && Math.abs(row.mrp - product.mrp) / Math.max(row.mrp, product.mrp) > .2) ||
+      (barcode && knownBarcode && barcode !== knownBarcode);
+    const score = barcode && barcode === knownBarcode ? 100 : exact ? 95 : Math.round(overlap * 89);
+    return { product, confidence: hard ? Math.min(score,59) : score };
+  }).sort((a,b) => b.confidence - a.confidence);
+  if (candidates[0]?.confidence >= 90 && candidates[1]?.confidence === candidates[0].confidence) {
+    return {...candidates[0], confidence:89};
+  }
+  return candidates[0] || null;
+}
+export function validImportConversion(row, units) {
+  const unit = clean(row.unit_symbol), base = clean(row.base_unit);
+  const ratio = Number(row.conversion_ratio);
+  return [unit,base].every(symbol => units.some(u => !u.is_deleted && clean(u.symbol) === symbol)) &&
+    Number.isFinite(ratio) && (unit === base ? ratio === 1 : ratio > 1);
+}
+
+export async function importScannedBills(fileOrPayload, verification) {
   const parsed = await parseInput(fileOrPayload);
   const payload = validateScannedBillsPayload(parsed);
 
+  const fingerprints = await Promise.all(payload.bills.map(b => digest(normalizedBillKey(b))));
+  const original = verification ? JSON.stringify(stable(verification.source)) : null;
+  const sourceHash = original ? await digest(original) : null;
   return db.transaction(
     'rw',
     db.sellers,
+    db.units,
+    db.bill_attachments,
     db.products,
     db.purchase_bills,
     db.bill_items,
@@ -84,7 +160,15 @@ export async function importScannedBills(fileOrPayload) {
       let createdSellers = 0;
       let createdProducts = 0;
 
-      for (const rawBill of payload.bills) {
+      let duplicate;
+      const units = verification ? await db.units.toArray() : [];
+      for (const [index, rawBill] of payload.bills.entries()) {
+        const fingerprint = fingerprints[index];
+        duplicate = findImportDuplicate(rawBill, activeBills, activeSellers, fingerprint) ||
+          (verification && findImportDuplicate(verification.originalBill, activeBills, activeSellers, verification.originalFingerprint));
+        if (duplicate) { skippedDuplicates += 1; continue; }
+        if (verification && !verification.photo?.blob && !verification.skipPhoto) throw new Error('Attach the original bill photo or confirm Skip Photo.');
+        if (verification && rawBill.items.some(row => !validImportConversion(row, units))) throw new Error('Unit missing or invalid conversion.');
         const billType = rawBill.bill_type === 'GST' ? 'GST' : 'NON_GST';
         const billDate = normalizeIsoDate(rawBill.bill_date);
         const billNumber = String(rawBill.bill_number ?? '').trim();
@@ -178,6 +262,14 @@ export async function importScannedBills(fileOrPayload) {
                 (Array.isArray(p.aliases) && p.aliases.some((al) => norm(al) === norm(itemName)))
             ) || null;
 
+          if (verification) {
+            const suggested = matchImportProduct(rawItem, activeProducts, sellerIn);
+            const choice = rawItem.match_choice;
+            product = choice === 'new' ? null : choice ? activeProducts.find(p => p.id === choice) :
+              suggested?.confidence >= 90 ? suggested.product : null;
+            if (!choice && !product) throw new Error('Confirm the product for ' + itemName);
+            if (choice && choice !== 'new' && !product) throw new Error('The selected product no longer exists.');
+          }
           if (!product) {
             const packChain =
               ratio > 1 && baseUnit !== unitSymbol
@@ -189,7 +281,8 @@ export async function importScannedBills(fileOrPayload) {
               product_id: generateNextProductId(allProducts),
               name: itemName,
               aliases: rawAliases,
-              sku_barcode: '',
+              sku_barcode: String(rawItem.barcode ?? rawItem.sku_barcode ?? ''),
+              ...Object.fromEntries(['brand','variant','flavour','pack_size','weight','volume'].filter(k=>rawItem[k]!=null).map(k=>[k,rawItem[k]])),
               company_id: null,
               category_id: null,
               mrp,
@@ -213,6 +306,17 @@ export async function importScannedBills(fileOrPayload) {
             createdProducts += 1;
           }
 
+          if (verification) {
+            const importedName = String(rawItem.imported_product_name || itemName);
+            const aliases = [...new Set([...(product.aliases || []), importedName, ...rawAliases])];
+            const sellerKey = clean(sellerIn.gstin || sellerIn.name);
+            const sellerAliases = [...(product.seller_aliases || [])];
+            if (sellerKey && !sellerAliases.some(a => a.seller_key === sellerKey && clean(a.name) === clean(importedName))) {
+              sellerAliases.push({seller_key:sellerKey,seller_name:sellerName,name:importedName});
+            }
+            await db.products.update(product.id, {aliases,seller_aliases:sellerAliases,updated_at:now,synced:false});
+            Object.assign(product,{aliases,seller_aliases:sellerAliases});
+          }
           taxInputs.push({
             product,
             scan: rawItem,
@@ -252,7 +356,20 @@ export async function importScannedBills(fileOrPayload) {
             };
 
         const billId = generateUuid();
+        const photo = verification?.photo;
+        const attachmentId = photo?.blob ? generateUuid() : null;
         const billRecord = {
+          normalized_fingerprint: verification?.originalFingerprint || fingerprint,
+          edited_fingerprint: fingerprint,
+          ...(verification ? {
+            import_session_id: verification.sessionId,
+            source_file_name: verification.fileName,
+            source_file_type: verification.fileType,
+            source_json_hash: sourceHash,
+            normalized_source_json: original,
+            photo_status: attachmentId ? 'attached' : 'missing',
+            verification_status: attachmentId ? 'complete' : 'incomplete',
+          } : {}),
           id: billId,
           bill_type: billType,
           bill_number: billNumber,
@@ -269,8 +386,8 @@ export async function importScannedBills(fileOrPayload) {
           total_taxable: totals.totalTaxable,
           total_tax: totals.totalTax,
           total_amount: totals.totalAmount,
-          has_photo: false,
-          photo_attachment_id: null,
+          has_photo: Boolean(attachmentId),
+          photo_attachment_id: attachmentId,
           photo_link: null,
           scanned_totals: rawBill.scanned_totals || rawBill.totals || null,
           notes: 'Imported from scanned JSON',
@@ -281,6 +398,11 @@ export async function importScannedBills(fileOrPayload) {
           is_deleted: false,
         };
 
+        if (attachmentId) await db.bill_attachments.add({
+          id:attachmentId, bill_id:billId, blob:photo.blob, mime_type:photo.mimeType, width:photo.width,
+          height:photo.height, size_bytes:photo.sizeBytes, upload_status:'LOCAL_ONLY',
+          created_at:now, updated_at:now, synced:false, is_deleted:false
+        });
         await db.purchase_bills.add(billRecord);
         activeBills.push(billRecord);
 
@@ -306,6 +428,10 @@ export async function importScannedBills(fileOrPayload) {
             product_code_snapshot: prod.product_id,
             product_name_snapshot: String(calc.scan.name).trim(),
             aliases_snapshot: calc.scan.aliases ?? [],
+            imported_product_name: calc.scan.imported_product_name || calc.scan.name,
+            seller_product_name: calc.scan.imported_product_name || calc.scan.name,
+            product_match_status: calc.scan.match_choice === 'new' ? 'new' : calc.scan.match_choice ? 'confirmed' : 'matched',
+            product_match_confidence: calc.scan.match_confidence ?? null,
             needs_review: Boolean(calc.scan.needs_review),
             note: String(calc.scan.note ?? ''),
             mrp: calc.mrp,
@@ -356,7 +482,7 @@ export async function importScannedBills(fileOrPayload) {
             mrp: nextMrp,
             seller_id: seller.id,
             seller_name: seller.name,
-            has_photo: false,
+            has_photo: Boolean(attachmentId),
             photo_link: null,
             created_at: now,
             updated_at: now,
@@ -371,6 +497,7 @@ export async function importScannedBills(fileOrPayload) {
       return {
         importedCount,
         skippedDuplicates,
+        duplicate,
         createdSellers,
         createdProducts,
       };
