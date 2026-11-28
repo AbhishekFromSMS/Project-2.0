@@ -73,7 +73,10 @@ export default function ScanDraft({onClose,onSaved}) {
   const scannedTaxable=Number(scanned?.total_taxable)||0, scannedTax=Number(scanned?.total_tax)||0;
   const scannedInvoiceTotal=Number(scanned?.total_amount)||Number((scannedTaxable+scannedTax).toFixed(2));
   const calculated=[calculatedTotals?.totalTaxable||0,calculatedTotals?.totalTax||0,calculatedTotals?.totalAmount||0];
-  const selected=[amountSource==='CALCULATED'?calculated[0]:scannedTaxable,amountSource==='CALCULATED'?calculated[1]:scannedTax,amountSource==='CALCULATED'?calculated[2]:scannedInvoiceTotal];
+  const scannedNetPlusTax=Number((scannedTaxable+scannedTax).toFixed(2));
+  const selected=amountSource==='CALCULATED'
+    ? calculated
+    : [scannedTaxable, scannedTax, amountSource==='SCANNED_TAXABLE' ? scannedNetPlusTax : scannedInvoiceTotal];
   const mismatch=bill&&moneyFields.some((k,i)=>Math.round(Number(scanned?.[k]||0)*100)!==Math.round(calculated[i]*100));
   async function save(e) {
     e.preventDefault();if(saving.current)return;
