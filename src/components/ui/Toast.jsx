@@ -18,26 +18,26 @@ function cn(...inputs) {
 
 const TOAST_STYLES = {
   success: {
-    border: 'border-emerald-200',
-    iconWrap: 'bg-emerald-50 text-emerald-600',
+    border: 'border-emerald-200 dark:border-emerald-500/35',
+    iconWrap: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-teal-400',
     Icon: CheckCircle2,
     role: 'status',
   },
   error: {
-    border: 'border-red-200',
-    iconWrap: 'bg-red-50 text-red-600',
+    border: 'border-red-200 dark:border-red-500/35',
+    iconWrap: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400',
     Icon: AlertCircle,
     role: 'alert',
   },
   warning: {
-    border: 'border-amber-200',
-    iconWrap: 'bg-amber-50 text-amber-600',
+    border: 'border-amber-200 dark:border-amber-500/35',
+    iconWrap: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
     Icon: AlertTriangle,
     role: 'status',
   },
   info: {
-    border: 'border-blue-200',
-    iconWrap: 'bg-blue-50 text-blue-600',
+    border: 'border-blue-200 dark:border-blue-500/35',
+    iconWrap: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400',
     Icon: Info,
     role: 'status',
   },
@@ -168,7 +168,7 @@ export function ToastProvider({ children }) {
                 key={item.id}
                 role={style.role}
                 className={cn(
-                  'pointer-events-auto flex items-start gap-3 rounded-2xl border bg-white p-3.5 shadow-lg transition-all',
+                  'pointer-events-auto flex items-start gap-3 rounded-2xl border bg-white/95 p-3.5 shadow-xl backdrop-blur-md transition-all dark:bg-slate-900/95 dark:shadow-black/50',
                   style.border
                 )}
               >
@@ -183,10 +183,12 @@ export function ToastProvider({ children }) {
 
                 <div className="min-w-0 flex-1 pt-0.5">
                   {item.title && (
-                    <p className="text-xs font-bold text-slate-900">{item.title}</p>
+                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      {item.title}
+                    </p>
                   )}
                   {item.message && (
-                    <p className="text-xs leading-relaxed text-slate-700">
+                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
                       {item.message}
                     </p>
                   )}
@@ -197,7 +199,7 @@ export function ToastProvider({ children }) {
                   onClick={() => dismissToast(item.id)}
                   aria-label={t('ui.dismissToast')}
                   title={t('ui.dismissToast')}
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

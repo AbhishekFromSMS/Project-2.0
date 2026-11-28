@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { MapPin, ShieldCheck, Store } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 
-export default function SplashScreen({ isReady = true, onFinished }) {
+export default function SplashScreen({
+  shopName,
+  shopLocation,
+  isReady = true,
+  onFinished,
+}) {
   const { t } = useTranslation();
   const [fadingOut, setFadingOut] = useState(false);
 
@@ -36,22 +41,27 @@ export default function SplashScreen({ isReady = true, onFinished }) {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900 px-6 text-white transition-opacity duration-[600ms] ease-out motion-reduce:transition-none ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-slate-950 px-6 text-white transition-opacity duration-[600ms] ease-out motion-reduce:transition-none ${
         fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex max-w-md flex-col items-center text-center">
-        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-600/20 shadow-lg shadow-emerald-950/50">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl"
+      />
+
+      <div className="relative flex max-w-md flex-col items-center text-center">
+        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/25 to-teal-500/15 shadow-xl shadow-emerald-950/60 backdrop-blur-sm">
           <Store className="h-10 w-10 text-emerald-400" />
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          {t('splash.title')}
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          {shopName || t('splash.title')}
         </h1>
 
         <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-slate-300">
-          <MapPin className="h-4 w-4 text-emerald-400" />
-          <span>{t('splash.location')}</span>
+          <MapPin className="h-4 w-4 text-teal-400" />
+          <span>{shopLocation || t('splash.location')}</span>
         </p>
 
         <p className="mt-3 text-xs text-slate-400 sm:text-sm">{t('splash.subtitle')}</p>

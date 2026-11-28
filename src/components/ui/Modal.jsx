@@ -67,7 +67,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-sm dark:bg-slate-950/80"
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
@@ -76,24 +76,24 @@ export default function Modal({
     >
       <div
         className={cn(
-          'flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl',
+          'flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/60',
           SIZE_CLASSES[size] || SIZE_CLASSES.lg,
           className
         )}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="min-w-0 flex-1">
               {title && (
                 <h2
                   id={titleId}
-                  className="text-base font-bold leading-snug text-slate-900 sm:text-lg"
+                  className="text-base font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-lg"
                 >
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p id={subtitleId} className="mt-0.5 text-xs text-slate-500">
+                <p id={subtitleId} className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {subtitle}
                 </p>
               )}
@@ -105,7 +105,7 @@ export default function Modal({
                 onClick={() => onClose?.()}
                 aria-label={t('ui.close')}
                 title={t('ui.close')}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -113,10 +113,12 @@ export default function Modal({
           </div>
         )}
 
-        <div className="max-h-[78vh] overflow-y-auto px-5 py-4">{children}</div>
+        <div className="max-h-[78vh] overflow-y-auto px-5 py-4 text-slate-800 dark:text-slate-200">
+          {children}
+        </div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/60">
             {footer}
           </div>
         )}

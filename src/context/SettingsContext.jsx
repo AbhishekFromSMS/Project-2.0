@@ -16,9 +16,73 @@ import { DEFAULT_SETTINGS } from '../services/seedService';
 import { StorageQuotaError, updateRecord } from '../services/storageService';
 
 export const ALL_TAX_SLABS = [0, 5, 12, 18, 28];
+export const SUPPORTED_THEMES = ['light', 'dark'];
+export const THEME_STORAGE_KEY = 'spt_theme';
+
+export const DEFAULT_SHOP_NAME =
+  import.meta.env.VITE_DEFAULT_SHOP_NAME || 'ShyamBihari General Store';
+export const DEFAULT_SHOP_LOCATION =
+  import.meta.env.VITE_DEFAULT_SHOP_LOCATION || 'Lohta, Varanasi, UP';
+
+const LEGACY_SHOP_NAMES = new Set([
+  'shree balaji traders',
+  'श्री बालाजी ट्रेडर्स',
+]);
+const LEGACY_SHOP_LOCATIONS = new Set([
+  'varanasi, up',
+  'वाराणसी, यूपी',
+]);
+
+function readInitialTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (SUPPORTED_THEMES.includes(saved)) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage read restrictions
+  }
+  return 'light';
+}
+
+function applyThemeToDom(theme) {
+  const safeTheme = theme === 'dark' ? 'dark' : 'light';
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+  } catch {
+    // Ignore storage write errors
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', safeTheme === 'dark');
+    document.documentElement.style.colorScheme = safeTheme;
+  }
+}
+
+function resolveShopIdentity(raw = {}) {
+  const rawName = typeof raw?.shopName === 'string' ? raw.shopName.trim() : '';
+  const rawLocation = typeof raw?.shopLocation === 'string' ? raw.shopLocation.trim() : '';
+
+  const shopName =
+    !rawName || LEGACY_SHOP_NAMES.has(rawName.toLowerCase())
+      ? DEFAULT_SHOP_NAME
+      : rawName;
+
+  const shopLocation =
+    !rawLocation || LEGACY_SHOP_LOCATIONS.has(rawLocation.toLowerCase())
+      ? DEFAULT_SHOP_LOCATION
+      : rawLocation;
+
+  const needsMigration =
+    rawName !== shopName || rawLocation !== shopLocation;
+
+  return { shopName, shopLocation, needsMigration };
+}
 
 export const DEFAULT_APP_SETTINGS = {
   ...DEFAULT_SETTINGS,
+  shopName: DEFAULT_SHOP_NAME,
+  shopLocation: DEFAULT_SHOP_LOCATION,
+  theme: 'light',
   staffCanViewKhareedRate: true,
 };
 
@@ -29,13 +93,18 @@ function normalizeTaxSlabs(slabs) {
   return valid.length > 0 ? valid : [...DEFAULT_APP_SETTINGS.activeTaxSlabs];
 }
 
-function normalizeSettings(raw = {}, fallbackLanguage = 'en') {
+function normalizeSettings(raw = {}, fallbackLanguage = 'en', fallbackTheme = 'light') {
   const language = SUPPORTED_LANGUAGES.includes(raw?.language)
     ? raw.language
     : fallbackLanguage;
+  const theme = SUPPORTED_THEMES.includes(raw?.theme) ? raw.theme : fallbackTheme;
+  const { shopName, shopLocation } = resolveShopIdentity(raw);
 
   return {
     id: 'default',
+    shopName,
+    shopLocation,
+    theme,
     language,
     activeTaxSlabs: normalizeTaxSlabs(raw?.activeTaxSlabs),
     enableQuantityBreakdown: raw?.enableQuantityBreakdown ?? true,
@@ -54,6 +123,12 @@ const SettingsContext = createContext({
   settings: DEFAULT_APP_SETTINGS,
   isSettingsReady: false,
   allTaxSlabs: ALL_TAX_SLABS,
+  shopName: DEFAULT_SHOP_NAME,
+  shopLocation: DEFAULT_SHOP_LOCATION,
+  theme: 'light',
+  isDark: false,
+  setTheme: async () => false,
+  toggleTheme: async () => false,
   language: 'en',
   setLanguage: () => {},
   toggleLanguage: () => {},
@@ -87,8 +162,9 @@ export function SettingsProvider({ children }) {
   } = useTranslation();
   const { toast } = useToast();
 
+  const initialThemeRef = useRef(readInitialTheme());
   const [settings, setSettings] = useState(() =>
-    normalizeSettings({}, translationLanguage)
+    normalizeSettings({}, translationLanguage, initialThemeRef.current)
   );
   const [isSettingsReady, setIsSettingsReady] = useState(false);
 
@@ -103,18 +179,29 @@ export function SettingsProvider({ children }) {
   const settingsRef = useRef(settings);
   const translationLangRef = useRef(translationLanguage);
   const hasHydratedRef = useRef(false);
+  const migratedIdentityRef = useRef(false);
 
   settingsRef.current = settings;
   translationLangRef.current = translationLanguage;
+
+  // Keep DOM dark class synchronized with current theme state
+  useEffect(() => {
+    applyThemeToDom(settings.theme);
+  }, [settings.theme]);
 
   const persistPatch = useCallback(
     async (patch) => {
       const nextSettings = normalizeSettings(
         { ...settingsRef.current, ...patch },
-        translationLangRef.current
+        translationLangRef.current,
+        settingsRef.current.theme
       );
       settingsRef.current = nextSettings;
       setSettings(nextSettings);
+
+      if (patch.theme) {
+        applyThemeToDom(nextSettings.theme);
+      }
 
       try {
         const existing = await db.app_settings.get('default');
@@ -144,7 +231,7 @@ export function SettingsProvider({ children }) {
     [t, toast]
   );
 
-  // Subscribe to app_settings ('default') in Dexie
+  // Subscribe to app_settings ('default') in Dexie & migrate legacy shop identity
   useEffect(() => {
     let active = true;
 
@@ -159,15 +246,40 @@ export function SettingsProvider({ children }) {
         return;
       }
 
-      const normalized = normalizeSettings(stored, translationLangRef.current);
+      const fallbackTheme = SUPPORTED_THEMES.includes(stored.theme)
+        ? stored.theme
+        : settingsRef.current.theme || initialThemeRef.current;
+
+      const normalized = normalizeSettings(
+        stored,
+        translationLangRef.current,
+        fallbackTheme
+      );
       settingsRef.current = normalized;
       setSettings(normalized);
+      applyThemeToDom(normalized.theme);
 
       if (
         SUPPORTED_LANGUAGES.includes(normalized.language) &&
         normalized.language !== translationLangRef.current
       ) {
         setTranslationLanguage(normalized.language);
+      }
+
+      // Automatically migrate legacy shop identity or missing theme in IndexedDB
+      const identityCheck = resolveShopIdentity(stored);
+      const needsThemePersist = !SUPPORTED_THEMES.includes(stored.theme);
+      if ((identityCheck.needsMigration || needsThemePersist) && !migratedIdentityRef.current) {
+        migratedIdentityRef.current = true;
+        const migrationPatch = {};
+        if (identityCheck.needsMigration) {
+          migrationPatch.shopName = identityCheck.shopName;
+          migrationPatch.shopLocation = identityCheck.shopLocation;
+        }
+        if (needsThemePersist) {
+          migrationPatch.theme = normalized.theme;
+        }
+        void updateRecord('app_settings', 'default', migrationPatch).catch(() => {});
       }
 
       if (!hasHydratedRef.current) {
@@ -216,6 +328,20 @@ export function SettingsProvider({ children }) {
     const next = translationLangRef.current === 'en' ? 'hi' : 'en';
     return setLanguage(next);
   }, [setLanguage]);
+
+  const setTheme = useCallback(
+    async (nextTheme) => {
+      if (!SUPPORTED_THEMES.includes(nextTheme)) return false;
+      applyThemeToDom(nextTheme);
+      return persistPatch({ theme: nextTheme });
+    },
+    [persistPatch]
+  );
+
+  const toggleTheme = useCallback(() => {
+    const next = settingsRef.current.theme === 'dark' ? 'light' : 'dark';
+    return setTheme(next);
+  }, [setTheme]);
 
   const updateSettings = useCallback(
     async (patch) => {
@@ -311,6 +437,12 @@ export function SettingsProvider({ children }) {
       settings,
       isSettingsReady,
       allTaxSlabs: ALL_TAX_SLABS,
+      shopName: settings.shopName,
+      shopLocation: settings.shopLocation,
+      theme: settings.theme,
+      isDark: settings.theme === 'dark',
+      setTheme,
+      toggleTheme,
       language: settings.language,
       setLanguage,
       toggleLanguage,
@@ -338,6 +470,8 @@ export function SettingsProvider({ children }) {
     [
       settings,
       isSettingsReady,
+      setTheme,
+      toggleTheme,
       setLanguage,
       toggleLanguage,
       role,

@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import PinLockScreen from './components/auth/PinLockScreen';
 import Header from './components/common/Header';
 import Navigation from './components/common/Navigation';
 import SplashScreen from './components/common/SplashScreen';
 import { useAppData } from './context/AppDataContext';
-import { useSettings } from './context/SettingsContext';
+import { DEFAULT_SHOP_LOCATION, DEFAULT_SHOP_NAME, useSettings } from './context/SettingsContext';
 import BillsListView from './features/bills/BillsListView';
 import NewBillView from './features/billing/NewBillView';
 import CategoriesView from './features/categories/CategoriesView';
@@ -17,11 +17,17 @@ import SettingsView from './features/settings/SettingsView';
 import { useTranslation } from './i18n/useTranslation';
 
 export default function App() {
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
   const { isReady, hydrationError, retryHydration } = useAppData();
-  const { isSettingsReady, lockToStaff } = useSettings();
+  const {
+    isSettingsReady,
+    shopName: storedShopName,
+    shopLocation: storedShopLocation,
+    lockToStaff,
+  } = useSettings();
 
   const [activeTab, setActiveTab] = useState('new-bill');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [editingBill, setEditingBill] = useState(null);
   const [focusedProductRequest, setFocusedProductRequest] = useState(null);
   const [focusedSellerRequest, setFocusedSellerRequest] = useState(null);
@@ -29,8 +35,21 @@ export default function App() {
   // Session unlock & role stay strictly in React memory
   const [isSessionUnlocked, setIsSessionUnlocked] = useState(false);
 
-  const shopName = import.meta.env.VITE_DEFAULT_SHOP_NAME;
-  const shopLocation = import.meta.env.VITE_DEFAULT_SHOP_LOCATION;
+  const displayShopName =
+    (!storedShopName || storedShopName === DEFAULT_SHOP_NAME) && language === 'hi'
+      ? t('common.shopNameDefault')
+      : storedShopName || t('common.shopNameDefault');
+
+  const displayShopLocation =
+    (!storedShopLocation || storedShopLocation === DEFAULT_SHOP_LOCATION) && language === 'hi'
+      ? t('common.shopLocationDefault')
+      : storedShopLocation || t('common.shopLocationDefault');
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = `${t('common.appName')} — ${displayShopName}`;
+    }
+  }, [displayShopName, t]);
 
   const handleSplashFinished = useCallback(() => {
     setShowSplash(false);
@@ -149,8 +168,10 @@ export default function App() {
 
   if (showSplash) {
     return (
-      <div className="min-h-screen bg-slate-900">
+      <div className="min-h-screen bg-slate-950">
         <SplashScreen
+          shopName={displayShopName}
+          shopLocation={displayShopLocation}
           isReady={isReady && isSettingsReady}
           onFinished={handleSplashFinished}
         />
@@ -160,15 +181,15 @@ export default function App() {
 
   if (hydrationError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-        <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center shadow-lg">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 dark:bg-slate-950">
+        <div className="w-full max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center shadow-lg dark:border-red-900/60 dark:bg-slate-900">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="text-base font-bold text-slate-900">
+          <h1 className="text-base font-bold text-slate-900 dark:text-slate-100">
             {t('settings.hydrationErrorTitle')}
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
             {t('settings.hydrationErrorDesc')}
           </p>
           <button
@@ -187,26 +208,48 @@ export default function App() {
   if (!isSessionUnlocked) {
     return (
       <PinLockScreen
-        shopName={shopName}
-        shopLocation={shopLocation}
+        shopName={displayShopName}
+        shopLocation={displayShopLocation}
         onAuthenticated={handleSessionUnlocked}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      <Header
-        shopName={shopName}
-        shopLocation={shopLocation}
-        onSelectProduct={handleSelectProductFromSearch}
-        onSelectSeller={handleSelectSellerFromSearch}
-      />
-      <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
+    <div className="relative flex min-h-screen bg-slate-100 text-slate-800 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+      {/* Subtle Ambient Command Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-3xl dark:bg-emerald-500/[0.08]" />
+        <div className="absolute -bottom-40 left-1/4 h-96 w-96 rounded-full bg-teal-500/[0.05] blur-3xl dark:bg-teal-500/[0.06]" />
+      </div>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 py-5 pb-24 sm:px-6 md:pb-8 lg:px-8">
-        {renderActiveView()}
-      </main>
+      {/* Desktop Left Sidebar Rail + Mobile Floating Bottom Dock */}
+      <Navigation
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        shopName={displayShopName}
+        shopLocation={displayShopLocation}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+      />
+
+      {/* Right Workspace Column */}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <Header
+          shopName={displayShopName}
+          shopLocation={displayShopLocation}
+          sidebarCollapsed={sidebarCollapsed}
+          onSelectProduct={handleSelectProductFromSearch}
+          onSelectSeller={handleSelectSellerFromSearch}
+        />
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-28 sm:px-6 md:pb-8 lg:px-8">
+          {renderActiveView()}
+        </main>
+      </div>
     </div>
   );
 }

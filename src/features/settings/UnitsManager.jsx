@@ -166,19 +166,21 @@ export default function UnitsManager() {
   };
 
   return (
-    <div className="mt-4 space-y-4 border-t border-slate-100 pt-4">
+    <div className="mt-4 space-y-4 border-t border-slate-100 pt-4 dark:border-slate-800">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Ruler className="h-4 w-4 text-emerald-600" />
+          <Ruler className="h-4 w-4 text-emerald-600 dark:text-teal-400" />
           <div>
-            <h4 className="text-xs font-bold text-slate-900 sm:text-sm">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
               {t('units.sectionTitle')}
             </h4>
-            <p className="text-[11px] text-slate-500">{t('units.sectionDesc')}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {t('units.sectionDesc')}
+            </p>
           </div>
         </div>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-teal-300">
           {t('units.unitCountBadge', { count: units.length })}
         </span>
       </div>
@@ -186,15 +188,17 @@ export default function UnitsManager() {
       {/* Add New Unit Form */}
       <form
         onSubmit={handleAddSubmit}
-        className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5"
+        className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60"
         noValidate
       >
-        <p className="mb-2.5 text-xs font-bold text-slate-700">{t('units.addTitle')}</p>
+        <p className="mb-2.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+          {t('units.addTitle')}
+        </p>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
           <div className="sm:col-span-5">
             <label
               htmlFor="unit-name-input"
-              className="mb-1 block text-[11px] font-semibold text-slate-600"
+              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
             >
               {t('units.nameLabel')}
             </label>
@@ -209,14 +213,14 @@ export default function UnitsManager() {
                 if (formError) setFormError('');
               }}
               placeholder={t('units.namePlaceholder')}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500"
             />
           </div>
 
           <div className="sm:col-span-4">
             <label
               htmlFor="unit-symbol-input"
-              className="mb-1 block text-[11px] font-semibold text-slate-600"
+              className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
             >
               {t('units.symbolLabel')}
             </label>
@@ -231,7 +235,7 @@ export default function UnitsManager() {
                 if (formError) setFormError('');
               }}
               placeholder={t('units.symbolPlaceholder')}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500"
             />
           </div>
 
@@ -250,7 +254,7 @@ export default function UnitsManager() {
         {formError && (
           <div
             role="alert"
-            className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-red-600"
+            className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-red-600 dark:text-red-400"
           >
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             <span>{formError}</span>
@@ -265,25 +269,25 @@ export default function UnitsManager() {
           return (
             <div
               key={unit.id}
-              className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 transition hover:border-slate-300"
+              className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-slate-700"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-800">
+                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                     {unit.symbol}
                   </span>
-                  <span className="truncate text-xs font-bold text-slate-900">
+                  <span className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                     {unit.name}
                   </span>
                 </div>
 
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                   <span
                     className={clsx(
                       'rounded px-1.5 py-0.5 text-[10px] font-semibold',
                       unit.is_system
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-blue-50 text-blue-700'
+                        ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        : 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
                     )}
                   >
                     {unit.is_system ? t('units.starterBadge') : t('units.customBadge')}
@@ -301,7 +305,7 @@ export default function UnitsManager() {
                 disabled={isSaving}
                 onClick={() => handleDeleteClick(unit)}
                 aria-label={`${t('units.deleteBtn')} ${unit.name}`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-red-500/40 dark:hover:bg-red-500/15 dark:hover:text-red-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>{t('units.deleteBtn')}</span>
@@ -359,18 +363,18 @@ export default function UnitsManager() {
       >
         {reassignTarget && (
           <form onSubmit={handleConfirmReassignDelete} className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+            <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
                 <ArrowRightLeft className="h-4 w-4" />
               </div>
-              <div className="text-xs leading-relaxed text-amber-950">
+              <div className="text-xs leading-relaxed text-amber-950 dark:text-amber-200">
                 <p className="font-semibold">
                   {t('units.reassignAffectedCount', {
                     count: reassignTarget.usageCount,
                     symbol: reassignTarget.unit.symbol,
                   })}
                 </p>
-                <p className="mt-1 text-amber-900/90">
+                <p className="mt-1 text-amber-900/90 dark:text-amber-200/80">
                   {t('units.reassignBillSnapshotNote', {
                     symbol: reassignTarget.unit.symbol,
                   })}
@@ -381,7 +385,7 @@ export default function UnitsManager() {
             <div>
               <label
                 htmlFor="replacement-unit-select"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
                 {t('units.reassignSelectLabel')}
               </label>
@@ -393,7 +397,7 @@ export default function UnitsManager() {
                   setReplacementSymbol(event.target.value);
                   if (reassignError) setReassignError('');
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900"
               >
                 {replacementOptions.map((option) => (
                   <option key={option.id} value={option.symbol}>
@@ -406,14 +410,14 @@ export default function UnitsManager() {
             {reassignError && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                 <span>{reassignError}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3">
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
               <button
                 type="button"
                 disabled={isSaving}
@@ -421,7 +425,7 @@ export default function UnitsManager() {
                   setReassignTarget(null);
                   setReassignError('');
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 {t('common.cancel')}
               </button>

@@ -6,9 +6,12 @@ import {
   KeyRound,
   Languages,
   Lock,
+  Moon,
   ShieldCheck,
   Store,
+  Sun,
 } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 import { useTranslation } from '../../i18n/useTranslation';
 import {
   getThrottleStatus,
@@ -39,7 +42,10 @@ function PinField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+      >
         {label}
       </label>
       <div className="relative">
@@ -56,14 +62,14 @@ function PinField({
           value={value}
           onChange={(event) => onChange(sanitizeFourDigitInput(event.target.value))}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-3.5 pr-10 font-mono text-base font-bold tracking-[0.35em] text-slate-900 placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 disabled:opacity-60"
+          className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-3.5 pr-10 font-mono text-base font-bold tracking-[0.35em] text-slate-900 placeholder:font-sans placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500 dark:focus:bg-slate-900"
         />
         <button
           type="button"
           onClick={onToggleShow}
           aria-label={show ? toggleHideLabel : toggleShowLabel}
           title={show ? toggleHideLabel : toggleShowLabel}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
@@ -81,6 +87,7 @@ export default function PinLockScreen({
   onUnlock,
 }) {
   const { language, toggleLanguage, t } = useTranslation();
+  const { isDark, toggleTheme } = useSettings();
   const baseId = useId();
   const loginInputRef = useRef(null);
 
@@ -220,11 +227,18 @@ export default function PinLockScreen({
   const isSetup = mode === 'setup';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-slate-900 px-4 py-6 text-slate-800">
-      {/* Top-right Language Switcher */}
-      <div className="mb-4 flex w-full max-w-md items-center justify-between">
-        <div className="flex items-center gap-2 text-white">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 shadow-sm shadow-emerald-600/30">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-slate-950 px-4 py-6 text-slate-800 dark:text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute left-1/2 top-1/4 h-96 w-96 -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
+      </div>
+
+      {/* Top Bar: Shop Identity + Theme & Language Switcher */}
+      <div className="relative mb-4 flex w-full max-w-md items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5 text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-md shadow-emerald-600/30">
             <Store className="h-4 w-4 text-white" />
           </div>
           <div className="min-w-0">
@@ -237,42 +251,60 @@ export default function PinLockScreen({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleLanguage}
-          title={t('header.langToggleTitle')}
-          aria-label={t('header.langToggleTitle')}
-          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-slate-800 p-0.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-        >
-          <Languages className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
-          <span
-            className={`rounded-lg px-2 py-1 text-[11px] ${
-              language === 'en' ? 'bg-emerald-600 text-white' : 'text-slate-300'
-            }`}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void toggleTheme()}
+            title={isDark ? t('header.themeToggleToLight') : t('header.themeToggleToDark')}
+            aria-label={
+              isDark ? t('header.themeToggleToLight') : t('header.themeToggleToDark')
+            }
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-slate-900 text-slate-200 transition hover:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
           >
-            Eng
-          </span>
-          <span
-            className={`rounded-lg px-2 py-1 text-[11px] ${
-              language === 'hi' ? 'bg-emerald-600 text-white' : 'text-slate-300'
-            }`}
+            {isDark ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-teal-300" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            title={t('header.langToggleTitle')}
+            aria-label={t('header.langToggleTitle')}
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-slate-900 p-0.5 text-xs font-bold text-slate-200 transition hover:border-emerald-400/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
           >
-            हिं
-          </span>
-        </button>
+            <Languages className="ml-1.5 h-3.5 w-3.5 text-slate-400" />
+            <span
+              className={`rounded-lg px-2 py-1 text-[11px] ${
+                language === 'en' ? 'bg-emerald-600 text-white' : 'text-slate-300'
+              }`}
+            >
+              Eng
+            </span>
+            <span
+              className={`rounded-lg px-2 py-1 text-[11px] ${
+                language === 'hi' ? 'bg-emerald-600 text-white' : 'text-slate-300'
+              }`}
+            >
+              हिं
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Main Card */}
-      <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-5 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-teal-300">
             {isSetup ? <ShieldCheck className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               {isSetup ? t('auth.setupTitle') : t('auth.loginTitle')}
             </h1>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {isSetup ? t('auth.setupSubtitle') : t('auth.loginSubtitle')}
             </p>
           </div>
@@ -280,12 +312,12 @@ export default function PinLockScreen({
 
         {isSetup ? (
           <form onSubmit={handleSetupSubmit} className="space-y-4" noValidate>
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   {t('auth.staffPinGroupTitle')}
                 </span>
-                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                   {t('auth.staffBadge')}
                 </span>
               </div>
@@ -329,12 +361,12 @@ export default function PinLockScreen({
               />
             </div>
 
-            <div className="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 space-y-3">
+            <div className="space-y-3 rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 dark:border-amber-500/30 dark:bg-amber-500/10">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                   {t('auth.ownerPinGroupTitle')}
                 </span>
-                <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                   {t('auth.ownerBadge')}
                 </span>
               </div>
@@ -380,21 +412,21 @@ export default function PinLockScreen({
             {errorMsg && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700"
+                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
-            <p className="text-[11px] leading-relaxed text-slate-500">
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
               {t('auth.deviceLocalNotice')}
             </p>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:from-emerald-500 hover:to-teal-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-50"
             >
               <KeyRound className="h-4 w-4" />
               <span>
@@ -425,9 +457,9 @@ export default function PinLockScreen({
             {(errorMsg || throttleSeconds > 0) && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700"
+                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                 <span>
                   {throttleSeconds > 0
                     ? t('auth.errors.throttled', { seconds: throttleSeconds })
@@ -436,14 +468,14 @@ export default function PinLockScreen({
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
               {t('auth.staffLaunchHint')}
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting || throttleSeconds > 0}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition hover:from-emerald-500 hover:to-teal-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:opacity-50"
             >
               <Lock className="h-4 w-4" />
               <span>

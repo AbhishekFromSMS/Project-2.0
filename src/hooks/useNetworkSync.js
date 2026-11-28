@@ -15,6 +15,8 @@ const SYNCABLE_TABLES = [
   'app_settings',
 ];
 
+export const isCloudSyncEnabled = import.meta.env.VITE_SYNC_ENABLED === 'true';
+
 async function countUnsyncedRecords() {
   const counts = await Promise.all(
     SYNCABLE_TABLES.map((tableName) =>
@@ -34,6 +36,10 @@ export function useNetworkSync() {
   const [syncError] = useState(null);
 
   const refreshPendingCount = useCallback(async () => {
+    if (!isCloudSyncEnabled) {
+      setPendingCount(0);
+      return 0;
+    }
     try {
       const count = await countUnsyncedRecords();
       setPendingCount(count);
@@ -59,6 +65,11 @@ export function useNetworkSync() {
   }, []);
 
   useEffect(() => {
+    if (!isCloudSyncEnabled) {
+      setPendingCount(0);
+      return undefined;
+    }
+
     let active = true;
 
     const subscription = liveQuery(() => countUnsyncedRecords()).subscribe({
@@ -78,7 +89,8 @@ export function useNetworkSync() {
 
   return {
     isOnline,
-    pendingCount,
+    syncEnabled: isCloudSyncEnabled,
+    pendingCount: isCloudSyncEnabled ? pendingCount : 0,
     isSyncing,
     lastSyncedAt,
     syncError,

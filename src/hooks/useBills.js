@@ -108,7 +108,7 @@ export function useBills() {
       if (!seller) {
         return { ok: false, errorCode: 'sellerRequired' };
       }
-      if (!cleanBillNumber) {
+      if (billType === 'GST' && !cleanBillNumber) {
         return { ok: false, errorCode: 'billNumberRequired' };
       }
       if (!cleanBillDate) {
@@ -145,7 +145,7 @@ export function useBills() {
         return { ok: false, errorCode: 'invalidDiscount' };
       }
 
-      if (!allowDuplicate) {
+      if (!allowDuplicate && cleanBillNumber) {
         const duplicate = findDuplicateBill({
           sellerId: seller.id,
           billNumber: cleanBillNumber,

@@ -7,6 +7,16 @@ import { SettingsProvider } from './context/SettingsContext';
 import { LanguageProvider } from './i18n/useTranslation';
 import './index.css';
 
+// Synchronize persisted theme before React mounts to prevent light/dark flash
+try {
+  const savedTheme = window.localStorage.getItem('spt_theme');
+  const isDark = savedTheme === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+} catch {
+  // Ignore storage restrictions
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LanguageProvider>

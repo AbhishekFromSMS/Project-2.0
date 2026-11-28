@@ -297,7 +297,7 @@ export default function ProductFormModal({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             {t('common.cancel')}
           </button>
@@ -319,7 +319,7 @@ export default function ProductFormModal({
         {/* Code + Barcode */}
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('products.form.codeLabel')} <span className="text-red-500">*</span>
             </label>
             <input
@@ -332,21 +332,21 @@ export default function ProductFormModal({
                 }
               }}
               placeholder={t('products.form.codePlaceholder')}
-              className={`w-full rounded-xl border bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 sm:text-sm ${
+              className={`w-full rounded-xl border bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900 sm:text-sm ${
                 errors.productCode
                   ? 'border-red-500 focus:ring-red-500/20'
-                  : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+                  : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 dark:border-slate-700'
               }`}
             />
             {errors.productCode && (
-              <p className="mt-1 text-[11px] font-medium text-red-600">
+              <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
                 {errors.productCode}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('products.form.barcodeLabel')}
             </label>
             <input
@@ -354,14 +354,14 @@ export default function ProductFormModal({
               value={skuBarcode}
               onChange={(e) => setSkuBarcode(e.target.value)}
               placeholder={t('products.form.barcodePlaceholder')}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900 sm:text-sm"
             />
           </div>
         </div>
 
         {/* Canonical Name */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
             {t('products.form.nameLabel')} <span className="text-red-500">*</span>
           </label>
           <input
@@ -373,20 +373,22 @@ export default function ProductFormModal({
               if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             placeholder={t('products.form.namePlaceholder')}
-            className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 sm:text-sm ${
+            className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900 sm:text-sm ${
               errors.name
                 ? 'border-red-500 focus:ring-red-500/20'
-                : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+                : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 dark:border-slate-700'
             }`}
           />
           {errors.name && (
-            <p className="mt-1 text-[11px] font-medium text-red-600">{errors.name}</p>
+            <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+              {errors.name}
+            </p>
           )}
         </div>
 
         {/* Aliases */}
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+          <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
             {t('products.form.aliasesLabel')}
           </label>
           <div className="flex items-center gap-2">
@@ -396,12 +398,12 @@ export default function ProductFormModal({
               onChange={(e) => setAliasInput(e.target.value)}
               onKeyDown={handleAliasKeyDown}
               placeholder={t('products.form.aliasesPlaceholder')}
-              className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 sm:text-sm"
+              className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:bg-slate-900 sm:text-sm"
             />
             <button
               type="button"
               onClick={handleAddAlias}
-              className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
+              className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-teal-300 dark:hover:bg-emerald-500/25"
             >
               {t('products.form.addAliasBtn')}
             </button>
@@ -411,14 +413,14 @@ export default function ProductFormModal({
               {aliases.map((alias) => (
                 <span
                   key={alias}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <span>{alias}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveAlias(alias)}
                     aria-label={t('common.delete')}
-                    className="rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-red-600"
+                    className="rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-red-600 dark:hover:bg-slate-700 dark:hover:text-red-400"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -432,13 +434,13 @@ export default function ProductFormModal({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {t('products.form.companyLabel')}
               </label>
               <button
                 type="button"
                 onClick={() => setShowNewCompany((prev) => !prev)}
-                className="text-[11px] font-bold text-emerald-700 hover:underline"
+                className="text-[11px] font-bold text-emerald-700 hover:underline dark:text-teal-300"
               >
                 {t('products.form.inlineNewBtn')}
               </button>
@@ -446,7 +448,7 @@ export default function ProductFormModal({
             <select
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none sm:text-sm"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900 sm:text-sm"
             >
               <option value="">{t('products.form.blankOption')}</option>
               {companies.map((company) => (
@@ -468,7 +470,7 @@ export default function ProductFormModal({
                     }
                   }}
                   placeholder={t('products.form.inlineCompanyPlaceholder')}
-                  className="flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-emerald-500/40 dark:bg-slate-950 dark:text-slate-100"
                 />
                 <button
                   type="button"
@@ -483,13 +485,13 @@ export default function ProductFormModal({
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {t('products.form.categoryLabel')}
               </label>
               <button
                 type="button"
                 onClick={() => setShowNewCategory((prev) => !prev)}
-                className="text-[11px] font-bold text-emerald-700 hover:underline"
+                className="text-[11px] font-bold text-emerald-700 hover:underline dark:text-teal-300"
               >
                 {t('products.form.inlineNewBtn')}
               </button>
@@ -497,7 +499,7 @@ export default function ProductFormModal({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none sm:text-sm"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900 sm:text-sm"
             >
               <option value="">{t('products.form.blankOption')}</option>
               {categories.map((category) => (
@@ -519,7 +521,7 @@ export default function ProductFormModal({
                     }
                   }}
                   placeholder={t('products.form.inlineCategoryPlaceholder')}
-                  className="flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-emerald-500/40 dark:bg-slate-950 dark:text-slate-100"
                 />
                 <button
                   type="button"
@@ -536,13 +538,13 @@ export default function ProductFormModal({
         {/* GST Slab, MRP, Last Khareed Rate */}
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('products.form.gstLabel')}
             </label>
             <select
               value={defaultTaxRate}
               onChange={(e) => setDefaultTaxRate(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none sm:text-sm"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900 sm:text-sm"
             >
               <option value="">{t('products.form.gstBlankOption')}</option>
               {availableSlabs.map((slab) => (
@@ -554,7 +556,7 @@ export default function ProductFormModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
               {t('products.form.mrpLabel')}
             </label>
             <input
@@ -567,18 +569,22 @@ export default function ProductFormModal({
                 if (errors.mrp) setErrors((prev) => ({ ...prev, mrp: undefined }));
               }}
               placeholder="0.00"
-              className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 focus:bg-white focus:outline-none sm:text-sm ${
-                errors.mrp ? 'border-red-500' : 'border-slate-300 focus:border-emerald-500'
+              className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 focus:bg-white focus:outline-none dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900 sm:text-sm ${
+                errors.mrp
+                  ? 'border-red-500'
+                  : 'border-slate-300 focus:border-emerald-500 dark:border-slate-700'
               }`}
             />
             {errors.mrp && (
-              <p className="mt-1 text-[11px] font-medium text-red-600">{errors.mrp}</p>
+              <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+                {errors.mrp}
+              </p>
             )}
           </div>
 
           {(!isEdit || canViewKhareedRate) && (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {t('products.form.lastRateLabel')}
               </label>
               <input
@@ -593,14 +599,14 @@ export default function ProductFormModal({
                   }
                 }}
                 placeholder="0.00"
-                className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 focus:bg-white focus:outline-none sm:text-sm ${
+                className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-right text-xs font-semibold tabular-nums text-slate-900 focus:bg-white focus:outline-none dark:bg-slate-950/70 dark:text-slate-100 dark:focus:bg-slate-900 sm:text-sm ${
                   errors.lastRate
                     ? 'border-red-500'
-                    : 'border-slate-300 focus:border-emerald-500'
+                    : 'border-slate-300 focus:border-emerald-500 dark:border-slate-700'
                 }`}
               />
               {errors.lastRate && (
-                <p className="mt-1 text-[11px] font-medium text-red-600">
+                <p className="mt-1 text-[11px] font-medium text-red-600 dark:text-red-400">
                   {errors.lastRate}
                 </p>
               )}
@@ -609,20 +615,20 @@ export default function ProductFormModal({
         </div>
 
         {/* Multi-Level Pack Chain Defaults */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold text-slate-800">
+              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 {t('products.form.packChainLabel')}
               </p>
-              <p className="text-[11px] text-emerald-700">
+              <p className="text-[11px] text-emerald-700 dark:text-teal-300">
                 {t('products.form.packPreviewLabel')}: <strong>{packPreview}</strong>
               </p>
             </div>
             <button
               type="button"
               onClick={handleAddPackLevel}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-teal-300 dark:hover:bg-emerald-500/25"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{t('products.form.addLevelBtn')}</span>
@@ -635,11 +641,11 @@ export default function ProductFormModal({
               return (
                 <div
                   key={`${index}-${level.unit}`}
-                  className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2"
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900"
                 >
                   {index === 0 ? (
                     <>
-                      <span className="text-xs font-medium text-slate-600">
+                      <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         {t('products.form.purchaseUnitLabel')}:
                       </span>
                       <select
@@ -647,7 +653,7 @@ export default function ProductFormModal({
                         onChange={(e) =>
                           handleUpdatePackLevel(0, { unit: e.target.value })
                         }
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
+                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       >
                         {units.map((u) => (
                           <option key={u.id} value={u.symbol}>
@@ -658,7 +664,7 @@ export default function ProductFormModal({
                     </>
                   ) : (
                     <>
-                      <span className="text-xs font-semibold text-slate-600">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                         1 {parentUnit} =
                       </span>
                       <input
@@ -672,14 +678,14 @@ export default function ProductFormModal({
                           })
                         }
                         aria-label={t('products.form.countPerParent', { unit: parentUnit })}
-                        className="w-20 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none"
+                        className="w-20 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-right text-xs font-semibold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       />
                       <select
                         value={level.unit}
                         onChange={(e) =>
                           handleUpdatePackLevel(index, { unit: e.target.value })
                         }
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
+                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                       >
                         {units.map((u) => (
                           <option key={u.id} value={u.symbol}>
@@ -691,7 +697,7 @@ export default function ProductFormModal({
                         type="button"
                         onClick={() => handleRemovePackLevel(index)}
                         aria-label={t('newBill.removePackLevel')}
-                        className="ml-auto rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-500"
+                        className="ml-auto rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
