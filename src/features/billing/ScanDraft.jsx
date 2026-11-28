@@ -90,7 +90,10 @@ export default function ScanDraft({onClose,onSaved}) {
   function back(){if(!bill||window.confirm(say('Discard the remaining scanned drafts?','बचे हुए ड्राफ्ट हटाएँ?')))onClose();}
   return <div className="folio-editor">
     <button className="folio-back" disabled={busy} onClick={back}><ArrowLeft size={17}/>{say('Manual entry','मैनुअल एंट्री')}</button>
-    <header className="folio-heading"><h2>{bill?say('Review bill','बिल जाँचें'):say('Import a bill','बिल इम्पोर्ट करें')}</h2>{bill&&<strong>{formatINR(totals.totalAmount)}</strong>}</header>
+    <header className="scan-head">
+      <div><span className="scan-kicker">{bill?say('SCANNED PURCHASE','स्कैन की गई खरीद'):say('BILL IMPORT','बिल इम्पोर्ट')}</span><h2>{bill?say('Review bill','बिल जाँचें'):say('Import a bill','बिल इम्पोर्ट करें')}</h2>{bill&&<p>{bill.seller?.name || say('Supplier pending','विक्रेता बाकी है')} · {bill.bill_number || say('No invoice number','बिना बिल नंबर')}</p>}</div>
+      {bill&&<div className="scan-total"><small>{say('Saving','सेव होगा')}</small><strong>{formatINR(selected[2])}</strong><span>{sourceLabel}</span></div>}
+    </header>
     {!bill ? <section className="folio-paper">
       <h3>{say('Scanned invoice JSON','स्कैन किए बिल का JSON')}</h3>
       <p>{say('Open a ShopTracker-ScannedBills v1 file or paste its text. You can edit every line before saving.','ShopTracker-ScannedBills v1 फ़ाइल चुनें या टेक्स्ट पेस्ट करें। सेव करने से पहले हर लाइन बदल सकते हैं।')}</p>
@@ -109,21 +112,33 @@ export default function ScanDraft({onClose,onSaved}) {
       </div></section>
       <div className="folio-section"><h3>{say('Line items','आइटम')}</h3><span>{bill.items.length}</span></div>
       {bill.items.map((row,i)=><details key={row.draftKey} className="folio-line" open={undefined}><summary>
-        <span className="line-no">{String(i+1).padStart(2,'0')}</span><span><b>{row.name||say('New item','नया आइटम')}</b><small>{row.qty} {row.unit_symbol} · GST {row.tax_rate}% {row.needs_review&&' · ⚑ '+say('Check','जाँचें')}</small></span><strong>{formatINR(totals.calculatedItems[i].lineTotal)}</strong><ChevronDown size={16}/></summary>
+        <span className="line-no">{String(i+1).padStart(2,'0')}</span><span><b>{row.name||say('New item','नया आइटम')}</b><small>{row.qty} {row.unit_symbol} · GST {row.tax_rate}% {row.needs_review&&' · ⚑ '+say('Check','जाँचें')}</small></span><strong>{formatINR(amountSource === 'CALCULATED' ? (calculatedTotals?.calculatedItems?.[i]?.lineTotal || 0) : (Number(row.net_amount ?? row.entered_amount)||0) * (bill.bill_type === 'GST' ? 1 + (Number(row.tax_rate)||0)/100 : 1))}</strong><ChevronDown size={16}/></summary>
         <div className="folio-grid">{row.needs_review&&row.note&&<p className="folio-warning wide">{row.note}</p>}
         <Field wide label={say('Product name','सामान का नाम')} required value={row.name} change={v=>linePatch(i,'name',v)}/>
         <Field wide label={say('Aliases (comma separated)','दूसरे नाम (कॉमा से अलग)')} value={row.aliases.join(', ')} change={v=>linePatch(i,'aliases',v.split(',').map(a=>a.trimStart()))}/>
-        {Object.entries({qty:say('Quantity','मात्रा'),unit_symbol:say('Unit','इकाई'),base_unit:say('Base unit','बेस इकाई'),conversion_ratio:say('Units per pack','पैक अनुपात'),net_rate:say('Net rate ₹','नेट रेट ₹'),entered_amount:say('Line amount ₹','लाइन राशि ₹'),tax_rate:'GST %',mrp:'MRP ₹'}).map(([k,label])=><Field key={k} label={label} type={['unit_symbol','base_unit'].includes(k)?'text':'number'} positive={['qty','conversion_ratio'].includes(k)} required value={row[k]} change={v=>linePatch(i,k,v)}/>)}
-        <Field wide label={say('Calculate using','हिसाब का आधार')} options={[['NET_RATE',say('Quantity × net rate','मात्रा × नेट रेट')],['FINAL_AMOUNT',say('Entered line amount','लाइन राशि')]]} value={row.input_mode} change={v=>linePatch(i,'input_mode',v)}/>
+        {Object.entries({qty:say('Quantity','मात्रा'),rate:say('Rate before deal ₹','डील से पहले रेट ₹'),deal_percent:say('Deal %','डील %'),discount_percent:say('Discount %','डिस्काउंट %'),net_rate:say('Net column ₹','नेट कॉलम ₹'),net_amount:say('Net amount ₹','नेट अमाउंट ₹'),tax_rate:'GST %',mrp:'MRP ₹'}).map(([k,label])=><Field key={k} label={label} type="number" positive={k==='qty'} required value={row[k]} change={v=>linePatch(i,k,v)}/>)}
+        <Field label={say('Unit','इकाई')} options={units.map(unit=>[unit,unit])} value={row.unit_symbol} change={v=>linePatch(i,'unit_symbol',v)}/>
+        <Field label={say('Base unit','बेस इकाई')} options={units.map(unit=>[unit,unit])} value={row.base_unit} change={v=>linePatch(i,'base_unit',v)}/>
+        {amountSource === 'CALCULATED' && <Field wide label={say('Calculate using','हिसाब का आधार')} options={[['NET_RATE',say('Quantity × net rate','मात्रा × नेट रेट')],['FINAL_AMOUNT',say('Entered line amount','लाइन राशि')]]} value={row.input_mode} change={v=>linePatch(i,'input_mode',v)}/>}
+        <p className="scan-formula wide">{row.rate ? `${row.rate} × ${row.qty} × (1 − ${row.deal_percent||0}% deal) × (1 − ${row.discount_percent||0}% discount) = ${formatINR(row.net_amount ?? row.entered_amount)}` : say('No deal formula supplied; using the scanned net amount.','Deal formula नहीं मिला, इसलिए scanned net amount लिया जा रहा है।')}</p>
         <label><input type="checkbox" checked={!!row.gst_included} onChange={e=>linePatch(i,'gst_included',e.target.checked)}/> {say('GST included','GST शामिल')}</label>
         <label><input type="checkbox" checked={!!row.needs_review} onChange={e=>linePatch(i,'needs_review',e.target.checked)}/> {say('Needs review','जाँच ज़रूरी')}</label>
         <Field wide label={say('Note','नोट')} value={row.note} change={v=>linePatch(i,'note',v)}/>
         <button type="button" className="folio-back" onClick={()=>patch({items:bill.items.filter((_,j)=>i!==j)})}><Trash2 size={16}/>{say('Remove line','लाइन हटाएँ')}</button>
         </div></details>)}
       <button className="folio-back" type="button" onClick={()=>patch({items:[...bill.items,{...blankLine(),draftKey:crypto.randomUUID()}]})}><Plus size={16}/>{say('Add line','लाइन जोड़ें')}</button>
-      <section className="folio-paper"><h3>{say('Reconcile totals','कुल मिलाएँ')}</h3><table className="folio-totals"><thead><tr><th></th><th>{say('Scanned','स्कैन')}</th><th>{say('Calculated','हिसाब')}</th></tr></thead><tbody>{moneyFields.map((k,i)=><tr key={k}><th>{[say('Taxable','कर योग्य'),say('Tax','कर'),say('Total','कुल')][i]}</th><td>{bill.totals?.[k]==null?'—':formatINR(bill.totals[k])}</td><td>{formatINR(calculated[i])}</td></tr>)}</tbody></table>
-      {mismatch&&<label className="folio-warning"><AlertTriangle size={17}/><input type="checkbox" required checked={ack} onChange={e=>setAck(e.target.checked)}/>{say('Totals differ. Save the calculated amounts.','कुल अलग हैं। हिसाब वाली राशि सेव करें।')}</label>}
-      </section><button className="folio-primary save-scan" type="submit" disabled={busy}><Check size={18}/>{busy?say('Saving…','सेव हो रहा है…'):say('Save bill','बिल सेव करें')}</button>
+      <section className="scan-reconcile">
+        <div className="scan-section-title"><div><span className="scan-kicker">{say('CONTROL TOTALS','कुल मिलान')}</span><h3>{say('Choose what this bill will save','सेव करने वाली राशि चुनें')}</h3></div><span className="scan-badge">{formatINR(selected[2])}</span></div>
+        <div className="scan-total-grid"><div><span>{say('Taxable','कर योग्य')}</span><b>{formatINR(scannedTaxable)}</b></div><div><span>{say('GST / Tax','GST / टैक्स')}</span><b>{formatINR(scannedTax)}</b></div><div><span>{say('Scanned total','स्कैन किया कुल')}</span><b>{formatINR(scannedInvoiceTotal)}</b></div></div>
+        <div className="scan-choice-row">
+          <label className={amountSource==='SCANNED_TOTAL'?'is-picked':''}><input type="radio" name="amount-source" checked={amountSource==='SCANNED_TOTAL'} onChange={()=>patch({amount_source:'SCANNED_TOTAL'})}/><span><b>{say('Scanned invoice total','स्कैन किए बिल का कुल')}</b><small>{say('Preserve the invoice total exactly','बिल का कुल जैसा है वैसा सेव करें')}</small></span></label>
+          <label className={amountSource==='SCANNED_TAXABLE'?'is-picked':''}><input type="radio" name="amount-source" checked={amountSource==='SCANNED_TAXABLE'} onChange={()=>patch({amount_source:'SCANNED_TAXABLE'})}/><span><b>{say('Scanned net + GST','स्कैन नेट + GST')}</b><small>{say('Use line net amounts and scanned tax','लाइन नेट अमाउंट और स्कैन टैक्स लें')}</small></span></label>
+          <label className={amountSource==='CALCULATED'?'is-picked':''}><input type="radio" name="amount-source" checked={amountSource==='CALCULATED'} onChange={()=>patch({amount_source:'CALCULATED'})}/><span><b>{say('Recalculate from rows','लाइन से फिर हिसाब')}</b><small>{say('Use quantity, rate and deal fields','मात्रा, रेट और डील से हिसाब')}</small></span></label>
+        </div>
+        <table className="folio-totals"><thead><tr><th></th><th>{say('Scanned','स्कैन')}</th><th>{say('Calculated','हिसाब')}</th><th>{say('Saving','सेव')}</th></tr></thead><tbody>{moneyFields.map((k,i)=><tr key={k}><th>{[say('Taxable','कर योग्य'),say('Tax','कर'),say('Total','कुल')][i]}</th><td>{formatINR([scannedTaxable,scannedTax,scannedInvoiceTotal][i])}</td><td>{formatINR(calculated[i])}</td><td><b>{formatINR(selected[i])}</b></td></tr>)}</tbody></table>
+        {amountSource==='CALCULATED'&&mismatch&&<label className="folio-warning"><AlertTriangle size={17}/><input type="checkbox" required checked={ack} onChange={e=>setAck(e.target.checked)}/>{say('The calculated result differs from the invoice. I want to save the calculated values.','हिसाब बिल से अलग है। मैं calculated value सेव करना चाहता हूँ।')}</label>}
+        {amountSource!=='CALCULATED'&&mismatch&&<p className="scan-note">{say('The line maths differs slightly because the invoice rounds each line. The selected scanned values will be saved.','हर लाइन की rounding के कारण line maths थोड़ी अलग है। चुनी हुई scanned राशि सेव होगी।')}</p>}
+      </section><button className="folio-primary save-scan" type="submit" disabled={busy}><Check size={18}/>{busy?say('Saving…','सेव हो रहा है…'):say('Save selected amount','चुनी राशि सेव करें')}</button>
     </form>}
     {error&&<p role="alert" className="folio-warning">{error}</p>}
   </div>;
