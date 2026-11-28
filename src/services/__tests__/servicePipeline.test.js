@@ -1,11 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ExcelJS from 'exceljs';
 import { calculateBillTotals } from '../taxService.js';
 import { buildGstPurchaseRegister } from '../registerService.js';
 import { generateExcelBuffer } from '../exportExcelService.js';
 import { generatePdfArrayBuffer } from '../exportPdfService.js';
+import seedSellers from '../../data/seedSellers.js';
 
 const toPaise = (value) => Math.round(value * 100);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('production seed', () => {
+  it('contains only the default cash seller', () => {
+    expect(seedSellers).toHaveLength(1);
+    expect(seedSellers[0]).toMatchObject({ name: 'Cash Purchase (Default)', is_cash_default: true });
+  });
+});
 
 describe('GST calculation, register, and exporters pipeline', () => {
   it('keeps a discounted 0%/5%/18% invoice consistent through Excel and PDF', async () => {
@@ -72,7 +82,9 @@ describe('GST calculation, register, and exporters pipeline', () => {
     expect(sheet.getCell('H5').value).toBe(register.totals.totalTaxable);
     expect(sheet.getCell('J5').value).toBe(register.totals.totalAmount);
 
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const pdfBuffer = generatePdfArrayBuffer(register, { title: 'QA Register' });
+    expect(warn.mock.calls.filter(([message]) => String(message).includes('could not fit page'))).toHaveLength(0);
     expect(pdfBuffer).toBeInstanceOf(ArrayBuffer);
     expect(new Uint8Array(pdfBuffer).slice(0, 5)).toEqual(new TextEncoder().encode('%PDF-'));
     expect(pdfBuffer.byteLength).toBeGreaterThan(1000);
