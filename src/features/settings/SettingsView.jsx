@@ -1,3 +1,4 @@
+import CloudCard from './CloudCard';
 import {
   Camera,
   KeyRound,
@@ -408,6 +409,7 @@ export default function SettingsView() {
 
         {/* Backup & Restore */}
         <BackupRestoreCard />
+        {isOwner && <CloudCard language={language} />}
 
         {/* Products & Units + Custom Units Manager */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">

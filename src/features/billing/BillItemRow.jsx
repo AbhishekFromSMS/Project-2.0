@@ -268,7 +268,7 @@ export default function BillItemRow({
       )}
     >
       {/* Product Search & Metadata */}
-      <td className="px-3.5 py-3.5">
+      <td data-label={t('newBill.productCol')} className="px-3.5 py-3.5">
         <div ref={pickerRef} className="relative">
           <div className="flex items-center gap-1.5">
             <input
@@ -410,7 +410,7 @@ export default function BillItemRow({
       </td>
 
       {/* Quantity + Unit + [📦] Multi-Level Breakdown Drawer Trigger */}
-      <td className="px-2.5 py-3.5">
+      <td data-label={t('newBill.qtyCol')} className="px-2.5 py-3.5">
         <div className="flex items-center gap-1">
           <input
             type="number"
@@ -454,7 +454,7 @@ export default function BillItemRow({
       </td>
 
       {/* Net Rate / Final Amount Mode */}
-      <td className="px-2.5 py-3.5">
+      <td data-label={t('newBill.rateCol')} className="px-2.5 py-3.5">
         <div className="flex flex-col gap-1.5">
           <div className="inline-flex w-fit rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[10px] dark:border-slate-700/80 dark:bg-slate-950/70">
             <button
@@ -532,7 +532,7 @@ export default function BillItemRow({
       </td>
 
       {/* GST % (GST Mode vs Cash Mode inline slab assignment) */}
-      <td className="px-3 py-3.5">
+      <td data-label={t('newBill.gstCol')} className="px-3 py-3.5">
         {billType === 'GST' ? (
           <div className="flex flex-col gap-1">
             <select
@@ -622,7 +622,7 @@ export default function BillItemRow({
       </td>
 
       {/* Line Total & Remove */}
-      <td className="px-3.5 py-3.5 text-right">
+      <td data-label={t('newBill.totalCol')} className="px-3.5 py-3.5 text-right">
         <div className="flex items-center justify-end gap-1.5">
           <span className="text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">
             {formatINR(lineTotalValue)}

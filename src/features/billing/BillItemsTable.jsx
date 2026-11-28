@@ -102,8 +102,8 @@ export default function BillItemsTable({
             </span>
           </div>
 
-          <div className="overflow-x-auto lg:overflow-visible">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-visible md:overflow-x-auto lg:overflow-visible">
+            <table className="bill-lines w-full text-left text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
                 <tr>
                   <th className="px-3.5 py-3">{t('newBill.productCol')}</th>
