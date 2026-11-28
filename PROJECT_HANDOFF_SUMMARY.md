@@ -72,9 +72,10 @@
 - **`npm test` (`vitest run`):** **6 test files, 25/25 tests passed** (`registerAndSearch`, `domainServices`, `backupAndExcel`, `servicePipeline`, `unitPackChainGuards`, `pinAuthService`).
 - **`npm run build` (`vite build`):** **Passed** cleanly (`dist/` generated in `6.62s`).
 - **i18n Key Parity (`en.js` vs `hi.js`):** **476 keys** matched (`0` missing).
-- **Sprint 6.1 Polish (Live Review Fixes):**
+- **Sprint 6.1 & 6.2 Polish (Live Review + Scanned Bills Importer):**
   - Fixed remaining missing Dark Mode styles (`BillsListView` month/All Months controls, `ReportsView` header/filter card, `OmniSearch`, `BillDetailModal`, `SellerDetailModal`, `SellerFormModal`) — audited zero missing `dark:` surfaces across views.
   - Expanded `BillItemsTable` (`min-h-[420px]`, `lg:overflow-visible`) and converted `[📦] Multi-Level Pack Breakdown` in `BillItemRow` to an unclipped inline expandable drawer row so no scrolling is needed inside the box.
+  - Added **1-Click Scanned Bills JSON Merge-Import** (`src/services/scannedBillsImportService.js` + `BackupRestoreCard.jsx`) accepting `ShopTracker-ScannedBills` v1 JSON from any AI bill scanner, safely merging new bills/sellers/products/price history without wiping existing data and skipping duplicates.
 
 ---
 
