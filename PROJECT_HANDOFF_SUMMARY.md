@@ -69,10 +69,10 @@
 
 ## 4. Verification Snapshot (Latest `main` State)
 
-- **`npm test` (`vitest run`):** **6 test files, 24/24 tests passed** (`registerAndSearch`, `domainServices`, `backupAndExcel`, `servicePipeline`, `unitPackChainGuards`, `pinAuthService`).
-- **`npm run build` (`vite build`):** **Passed** cleanly (`dist/` generated).
-- **i18n Key Parity (`en.js` vs `hi.js`):** **454 keys** matched (`0` missing).
-- **Known Minor Polish Item (Non-Blocking):** In `servicePipeline.test.js`, `jspdf-autotable` logs `Of the table content, 22 units width could not fit page` in `src/services/exportPdfService.js` — check exported PDF layout during live review and tighten `columnStyles` widths if needed.
+- **`npm test` (`vitest run`):** **6 test files, 25/25 tests passed** (`registerAndSearch`, `domainServices`, `backupAndExcel`, `servicePipeline`, `unitPackChainGuards`, `pinAuthService`).
+- **`npm run build` (`vite build`):** **Passed** cleanly (`dist/` generated in `6.62s`).
+- **i18n Key Parity (`en.js` vs `hi.js`):** **476 keys** matched (`0` missing).
+- **Known Minor Polish Item (Non-Blocking):** `jspdf-autotable` still logged `Of the table content, 53 units width could not fit page` in `servicePipeline.test.js` stdout; check exported PDF layout during live review if any right-edge column needs trimming.
 
 ---
 
@@ -84,16 +84,16 @@
 
 ---
 
-## 6. Current Active Sprint & Pending Next Phases
+## 6. Current Status & Pending Next Phases
 
-1. **Sprint 6 (In Progress — Ready to Run in Parallel on Antigravity & Codex):**
-   - Update store identity to **`ShyamBihari General Store`** / **`Lohta, Varanasi, UP`**.
-   - Remove the 12 demo Varanasi sellers from production `seedSellers.js` (keep only `"Cash Purchase (Default)"`; keep demo sellers strictly in test fixtures).
-   - Replace confusing `"25 Pending"` badge (which came from 13 seed sellers + 11 seed units + 1 settings row marked `synced: false` before Cloud Sync is enabled) with an honest `"Local Ready"` / `"Saved Locally"` pill when `VITE_SYNC_ENABLED !== 'true'`.
-   - Make `Invoice No` **optional** in `NON_GST` (Cash) mode (mandatory only in `GST` mode).
-   - Add full **Light / Dark Mode** (`theme: 'light' | 'dark'`, Header toggle + Settings card).
-   - Upgrade WebApp UI from generic cards into a sleek **"Modern Retail Command Center"** (desktop left sidebar rail + glassmorphic top command header + mobile dock + dark obsidian mode + refined typography & interactive stat/action cards) + fix `exportPdfService.js` 22-unit column width warning.
-2. **After Sprint 6 Merges:**
+1. **Sprint 6 (Completed & Merged to `main` + Pushed to GitHub):**
+   - Updated store identity to **`ShyamBihari General Store`** / **`Lohta, Varanasi, UP`** (including automatic IndexedDB migration from `"Shree Balaji Traders"`).
+   - Removed the 12 demo Varanasi sellers from production `seedSellers.js` (only `"Cash Purchase (Default)"` remains; demo sellers moved to `src/services/__tests__/fixtures/testSellers.js`).
+   - Replaced the `"25 Pending"` header badge (when `VITE_SYNC_ENABLED !== 'true'`) with an honest **`Local Ready` (`लोकल मोड तैयार`)** badge.
+   - Made `Invoice No` **optional** in `NON_GST` (Cash) mode (mandatory only in `GST` mode) and handled blank bill numbers gracefully in `BillsListView`/`BillRow`/`BillDetailModal`.
+   - Added full **Light / Dark Mode** (`darkMode: 'class'`, Header Sun/Moon toggle + Settings Appearance card) and upgraded the WebApp to the **"Modern Retail Command Center"** layout (collapsible desktop left sidebar rail + glassmorphic top command header + floating mobile dock + dark mode styling across all views).
+2. **Next Step — Owner Live Review (`npm run dev` -> `http://localhost:3000`):**
+   - Check the new UI, Dark Mode, Cash Bill flow, and clean Sellers list.
    - Ask remaining open decisions right before Phase 2:
      - `PD-03`: Intra-state `CGST + SGST` only, or `IGST` toggle for out-of-state purchases?
      - `TD-02`: Cloud provider choice for Phase 2 (`Appwrite` vs `Cloudflare`) using existing accounts/free tiers.

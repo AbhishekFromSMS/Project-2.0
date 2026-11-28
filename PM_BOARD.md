@@ -57,11 +57,13 @@
 | **WebApp Cross-Page Wiring & Field Alignment** | Mount `BackupRestoreCard` in `SettingsView`, wire `Edit Bill` & `OmniSearch` navigation in `App.jsx`/`Header.jsx`, align `BillsListView`/`BillDetailModal`/`BillRow` fields with `useBills.js` | **Antigravity** | `DONE` |
 | **TKT-022 (Expanded Service & Auth QA Tests)** | Expand Vitest suite covering GST/FinalAmount/Register/PDF/Excel roundtrips, multi-level pack chains, alias ranking, and `pinAuthService` | **Codex** | `DONE` |
 
-### Sprint 6 — UI Redesign ("Modern Retail Command Center"), Dark Mode, Clean Seed & Cash Bill Polish (Active Parallel Split)
-| Ticket | Title | Assigned To | Owned Files / Folders | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **UI Redesign + Dark Mode + Shop Identity + Optional Cash Bill No + Clean Sync Pill** | Update shop name to `"ShyamBihari General Store"` / `"Lohta, Varanasi, UP"`, full Light/Dark mode (`darkMode: 'class'`), sleek desktop left sidebar rail + glassmorphic header + modern elevated card UI, honest Local Ready pill (no fake `25 Pending`), optional Invoice No in `NON_GST` mode | **Antigravity** | `tailwind.config.js`, `src/index.css`, `src/App.jsx`, `src/main.jsx`, `src/context/SettingsContext.jsx`, `src/hooks/useNetworkSync.js`, `src/hooks/useBills.js`, `src/components/common/Header.jsx`, `src/components/common/Navigation.jsx`, `src/components/common/SplashScreen.jsx`, `src/components/ui/*`, `src/components/auth/*`, `src/features/billing/*`, `src/features/products/*`, `src/features/companies/*`, `src/features/categories/*`, `src/features/settings/SettingsView.jsx`, `src/features/settings/UnitsManager.jsx`, `src/i18n/*` | `READY TO START` |
-| **Clean Sellers Seed + Test Fixtures + PDF Width Fix + Dark Mode/Sleek Polish on Codex Views** | Remove 12 demo sellers from `seedSellers.js` (keep only Cash default; move demo sellers to test fixtures), update `seedService.js` (`ShyamBihari General Store`, `Lohta, Varanasi, UP`, `theme: 'light'`), fix `exportPdfService.js` 22-unit width warning, polish Dark Mode & sleek cards across `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `src/data/seedSellers.js`, `src/services/seedService.js`, `src/services/exportPdfService.js`, `src/services/__tests__/*`, `src/components/common/OmniSearch.jsx`, `src/features/bills/*`, `src/features/sellers/*`, `src/features/reports/*`, `src/features/settings/BackupRestoreCard.jsx` | `READY TO START` |
+### Sprint 6 — UI Redesign ("Modern Retail Command Center"), Dark Mode, Clean Seed & Cash Bill Polish (Completed & Merged to `main`)
+| Ticket | Title | Assigned To | Status |
+| :--- | :--- | :--- | :--- |
+| **UI Redesign + Dark Mode + Shop Identity + Optional Cash Bill No + Clean Sync Pill** | Update shop name to `"ShyamBihari General Store"` / `"Lohta, Varanasi, UP"`, full Light/Dark mode (`darkMode: 'class'`), sleek desktop left sidebar rail + glassmorphic header + modern elevated card UI, honest Local Ready pill (no fake `25 Pending`), optional Invoice No in `NON_GST` mode | **Antigravity** | `DONE` |
+| **Clean Sellers Seed + Test Fixtures + PDF Width Fix + Dark Mode/Sleek Polish on Codex Views** | Remove 12 demo sellers from `seedSellers.js` (keep only Cash default; move demo sellers to test fixtures), update `seedService.js` (`ShyamBihari General Store`, `Lohta, Varanasi, UP`, `theme: 'light'`), update `exportPdfService.js`, polish Dark Mode & sleek cards across `BillsListView`, `SellersView`, `ReportsView`, `BackupRestoreCard`, `OmniSearch` | **Codex** | `DONE` |
+
+### Phase 1 WebApp Status: `COMPLETE (SPRINT 6 POLISHED) — READY FOR LIVE REVIEW`
 
 ### Phase 2 — Native Android APK & Cloud Sync (After WebApp Sign-off)
 - `TKT-020` Native Android APK (`android/`)
