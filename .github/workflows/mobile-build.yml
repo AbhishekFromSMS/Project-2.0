@@ -1,7 +1,11 @@
 name: Mobile purchase tracker
 on:
+  workflow_dispatch:
   push:
     branches: [project-3-mobile]
+concurrency:
+  group: shoptracker-production
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -19,3 +23,35 @@ jobs:
         with:
           name: purchase-tracker
           path: dist/
+
+  deploy-production:
+    needs: build
+    if: vars.SHOPTRACKER_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: shoptracker-production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: cdd150a259fb578558e9564fb38d62e1
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      VITE_SHARED_SHOP: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - name: Check production bindings
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/shyambihari-purchase" |
+            jq -e '.result.deployment_configs.production | (.d1_databases.SHOP_DB.id and .env_vars.SHOP_PEPPER and .env_vars.SHOP_SETUP_CODE) != null' >/dev/null
+      - run: cp cloud/shop-worker.mjs dist/_worker.js
+      - name: Deploy production
+        run: npx --yes wrangler@4 pages deploy dist --project-name=shyambihari-purchase --branch=project-3-mobile --commit-hash="$GITHUB_SHA"
+      - name: Verify shared shop endpoint
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors \
+            https://shyambihari-purchase.pages.dev/api/shop/status |
+            jq -e '.configured | type == "boolean"' >/dev/null
