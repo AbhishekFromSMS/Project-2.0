@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { liveQuery } from 'dexie';
+import { sharedShopEnabled } from '../services/sharedShop';
 import PinGateModal from '../components/auth/PinGateModal';
 import { useToast } from '../components/ui/Toast';
 import { SUPPORTED_LANGUAGES, useTranslation } from '../i18n/useTranslation';
@@ -404,6 +405,7 @@ export function SettingsProvider({ children }) {
 
   const lockToStaff = useCallback(
     ({ silent = false } = {}) => {
+      if(sharedShopEnabled && !silent) window.dispatchEvent(new Event('shared-shop-lock'));
       pendingActionRef.current = null;
       setPinGate({ isOpen: false, actionLabel: '' });
       setRole((prev) => {
@@ -458,6 +460,7 @@ export function SettingsProvider({ children }) {
       searchShowsLastPrice: settings.searchShowsLastPrice,
       staffCanViewKhareedRate: settings.staffCanViewKhareedRate,
       role,
+      setSharedRole: setRole,
       isOwner,
       isStaff: !isOwner,
       canViewKhareedRate,

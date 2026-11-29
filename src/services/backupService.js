@@ -48,7 +48,7 @@ async function serializeAttachment(record) {
   };
 }
 
-function deserializeAttachment(record) {
+export function deserializeAttachment(record) {
   const encoded = record?.blob;
   if (!encoded || encoded.encoding !== 'base64') return record;
   return {

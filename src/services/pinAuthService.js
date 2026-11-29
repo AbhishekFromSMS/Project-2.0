@@ -1,3 +1,4 @@
+import { sharedShopEnabled, shopRequest } from './sharedShop.js';
 const PIN_STORAGE_KEY = 'spt_local_pin_auth_v1';
 const PIN_THROTTLE_KEY = 'spt_local_pin_throttle_v1';
 const PBKDF2_ITERATIONS = 100000;
@@ -444,6 +445,8 @@ export function verifyLoginPin(pin) {
 }
 
 export function verifyOwnerPin(pin) {
+  if(sharedShopEnabled) return shopRequest('login',{role:'owner',pin})
+    .then(()=>({ok:true}),()=>({ok:false,errorCode:'wrongPin'}));
   return verifyRolePin('owner', pin);
 }
 

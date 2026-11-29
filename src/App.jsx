@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import SharedPinChange from './components/auth/SharedPinChange';
+import SharedShopGate from './components/auth/SharedShopGate';
+import { sharedShopEnabled, shopRequest, syncSharedShop } from './services/sharedShop';
 import PinLockScreen from './components/auth/PinLockScreen';
 import Header from './components/common/Header';
 import Navigation from './components/common/Navigation';
@@ -24,6 +27,8 @@ export default function App() {
     shopName: storedShopName,
     shopLocation: storedShopLocation,
     lockToStaff,
+    setSharedRole,
+    isOwner,
   } = useSettings();
 
   const [activeTab, setActiveTab] = useState('new-bill');
@@ -57,10 +62,47 @@ export default function App() {
     setShowSplash(false);
   }, []);
 
-  const handleSessionUnlocked = useCallback(() => {
-    lockToStaff({ silent: true });
+  const [syncFailure,setSyncFailure]=useState('');
+  const handleSessionUnlocked = useCallback(({role}={}) => {
+    if(sharedShopEnabled){
+      setSharedRole(role);
+    } else lockToStaff({silent:true});
     setIsSessionUnlocked(true);
-  }, [lockToStaff]);
+  },[lockToStaff,setSharedRole]);
+
+  useEffect(()=>{
+    if(!sharedShopEnabled || !isSessionUnlocked) return undefined;
+    let active=true, running=false;
+    const sync=async()=>{
+      if(running || !active) return;
+      running=true;
+      try {
+        const {role}=await shopRequest('session');
+        if(!active) return;
+        await syncSharedShop(role);
+        if(active)setSyncFailure('');
+      } catch(error){
+        if(!active)return;
+        if(error.status===401){setIsSessionUnlocked(false);setSharedRole('staff');}
+        else setSyncFailure(error.message);
+      } finally {running=false;}
+    };
+    const lock=()=>{
+      setIsSessionUnlocked(false);setSharedRole('staff');
+      void shopRequest('logout',{}).catch(()=>{});
+    };
+    const timer=window.setInterval(sync,10000);
+    window.addEventListener('online',sync);
+    window.addEventListener('focus',sync);
+    window.addEventListener('shared-shop-lock',lock);
+    return ()=>{
+      active=false;
+      window.clearInterval(timer);
+      window.removeEventListener('online',sync);
+      window.removeEventListener('focus',sync);
+      window.removeEventListener('shared-shop-lock',lock);
+    };
+  },[isSessionUnlocked,setSharedRole]);
 
   const handleTabChange = useCallback((nextTab) => {
     if (nextTab !== 'new-bill') {
@@ -208,6 +250,8 @@ export default function App() {
   }
 
   if (!isSessionUnlocked) {
+    if(sharedShopEnabled) return <SharedShopGate shopName={displayShopName}
+      onAuthenticated={handleSessionUnlocked} prepare={(role,migrate)=>syncSharedShop(role,{migrate})}/>;
     return (
       <PinLockScreen
         shopName={displayShopName}
@@ -240,6 +284,11 @@ export default function App() {
         />
 
         <main data-view={activeTab} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-28 sm:px-6 md:pb-8 lg:px-8">
+          {sharedShopEnabled && <div className="flex justify-end gap-3">
+            {syncFailure&&<p role="status" className="folio-warning">Cloud sync paused. {syncFailure}</p>}
+            {isOwner&&<SharedPinChange/>}
+            <button type="button" className="folio-back" onClick={()=>window.dispatchEvent(new Event('shared-shop-lock'))}>Sign out</button>
+          </div>}
           {renderActiveView()}
         </main>
       </div>
